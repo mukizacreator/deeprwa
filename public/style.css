@@ -2376,3 +2376,14 @@ body.is-standalone .getapp-side-btn { display: none !important; }
 .mic-btn.transcribing svg { animation: mic-think 0.9s ease-in-out infinite; }
 @keyframes mic-think { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
 .voice-status { cursor: pointer; }
+
+/* The Star emoji - cross-platform font fallbacks */
+.assistant-text {
+  font-family:
+    system-ui,
+    "Apple Color Emoji",
+    "Segoe UI Emoji",
+    "Noto Color Emoji",
+    "Android Emoji",
+    sans-serif;
+}
