@@ -4,22 +4,26 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#08091e">
-<link rel="icon" type="image/png" href="./av.png">
-<link rel="shortcut icon" type="image/png" href="./av.png">
-<link rel="apple-touch-icon" href="./av.png">
+<meta name="gift-build" content="2027-01-01-r3">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<link rel="icon" type="image/png" href="./av.png?v=20270101-r3">
+<link rel="shortcut icon" type="image/png" href="./av.png?v=20270101-r3">
+<link rel="apple-touch-icon" href="./av.png?v=20270101-r3">
 <meta property="og:title" content="A New Year Surprise for Joviah">
 <meta property="og:description" content="A little sparkle and a brand-new beginning.">
-<meta property="og:image" content="./av.png">
+<meta property="og:image" content="./av.png?v=20270101-r3">
 <title>A New Year Surprise for Joviah</title>
 <style>
 :root{--gold:#ffe7a0;--pink:#ff9bc9;--blue:#8bdcff;--ink:#08091e}
 *{box-sizing:border-box}
-html,body{margin:0;min-height:100%;font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;color:#fff;background:var(--ink)}
-body{min-height:100svh;overflow-x:hidden;background:radial-gradient(ellipse at 50% 110%,#35316f 0%,#171b48 38%,#08091e 78%);display:grid;place-items:center;padding:20px}
+html{min-height:100%;background:var(--ink);-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{margin:0;min-height:100vh;min-height:100svh;min-height:100dvh;width:100%;overflow-x:clip;overflow-y:auto;font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;color:#fff;background:radial-gradient(ellipse at 50% 110%,#35316f 0%,#171b48 38%,#08091e 78%);display:flex;flex-direction:column;justify-content:center;align-items:center;padding:62px max(12px,env(safe-area-inset-right)) max(18px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));gap:12px}
 #sky{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
 .aurora{position:fixed;inset:-35%;pointer-events:none;z-index:0;opacity:.32;filter:blur(55px);background:conic-gradient(from 0deg at 50% 50%,transparent,#542f9b55,#176f9a44,transparent,#a34c8655,transparent);animation:aurora 24s linear infinite}
 @keyframes aurora{to{transform:rotate(360deg)}}
-.shell{position:relative;z-index:2;width:min(100%,760px);text-align:center;padding:clamp(22px,5vw,52px);border:1px solid #ffffff25;border-radius:30px;background:linear-gradient(145deg,#ffffff16,#ffffff07);box-shadow:0 28px 100px #0009,inset 0 1px #ffffff25;backdrop-filter:blur(18px);overflow:hidden}
+.shell{position:relative;z-index:3;width:min(100%,760px);min-width:0;margin:auto;text-align:center;padding:clamp(20px,4.5vw,48px);border:1px solid #ffffff25;border-radius:clamp(18px,4vw,30px);background:linear-gradient(145deg,#ffffff19,#ffffff0a);box-shadow:0 22px 75px #0008,inset 0 1px #ffffff25;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);overflow:hidden}
 .shell:before{content:"";position:absolute;inset:-2px;pointer-events:none;background:linear-gradient(115deg,transparent 20%,#ffffff0b 48%,transparent 70%);transform:translateX(-100%);animation:shine 8s ease-in-out infinite}
 @keyframes shine{0%,45%{transform:translateX(-100%)}75%,100%{transform:translateX(100%)}}
 .eyebrow{font-size:.72rem;letter-spacing:.28em;text-transform:uppercase;color:var(--gold);font-weight:800}
@@ -27,10 +31,10 @@ h1{font-size:clamp(2.4rem,8vw,5.2rem);line-height:.98;letter-spacing:-.06em;marg
 .gold{background:linear-gradient(110deg,#fff9df,#f0c45f 35%,#fff0b7 58%,#c58bff 78%,#ffb5d4);background-size:220% auto;background-clip:text;color:transparent;animation:goldFlow 5s linear infinite;filter:drop-shadow(0 10px 25px #f5c75c35)}
 @keyframes goldFlow{to{background-position:220% center}}
 .lead{max-width:540px;margin:0 auto;color:#c3c9e4;font-size:clamp(.98rem,2.5vw,1.12rem);line-height:1.7}
-.field{display:flex;gap:10px;max-width:460px;margin:30px auto 0}
+.field{display:flex;gap:10px;width:100%;max-width:460px;margin:clamp(20px,5vw,30px) auto 0}
 input{min-width:0;flex:1;padding:16px 18px;border-radius:15px;border:1px solid #ffffff40;background:#080d25d9;color:#fff;font:inherit;outline:none;box-shadow:inset 0 2px 12px #0005}
 input:focus{border-color:var(--gold);box-shadow:0 0 0 3px #f7d98a25}
-button{border:0;border-radius:15px;padding:15px 21px;font:700 .95rem inherit;color:#20180a;background:linear-gradient(135deg,#fff3c9,#d6a344);cursor:pointer;box-shadow:0 8px 28px #d6a84b45;transition:transform .2s,filter .2s}
+button{border:0;border-radius:15px;padding:15px 21px;font-family:inherit;font-size:.95rem;font-weight:750;color:#20180a;background:linear-gradient(135deg,#fff3c9,#d6a344);cursor:pointer;box-shadow:0 8px 28px #d6a84b45;transition:transform .2s,filter .2s;touch-action:manipulation}
 button:hover{transform:translateY(-3px) scale(1.025);filter:brightness(1.1)}
 button:active{transform:translateY(1px) scale(.98)}
 .hint{margin-top:13px;color:#929bbd;font-size:.78rem}
@@ -38,7 +42,7 @@ button:active{transform:translateY(1px) scale(.98)}
 @keyframes pop{from{opacity:0;transform:perspective(600px) rotateX(-22deg) translateY(15px) scale(.82)}to{opacity:1;transform:none}}
 .hidden{display:none!important}
 .name-stage{perspective:900px;margin:18px auto 10px;min-height:110px;display:grid;place-items:center}
-.name3d{font-size:clamp(3rem,12vw,7rem);font-weight:1000;letter-spacing:-.075em;line-height:1.05;position:relative;display:inline-block;color:#fff0b9;text-shadow:1px 1px 0 #c38b3e,2px 2px 0 #b67a32,3px 3px 0 #9d6429,4px 4px 0 #814d24,5px 5px 0 #60361e,0 0 24px #ffd76eaa,0 0 60px #b98cff88;transform-style:preserve-3d;animation:nameDance 5.5s ease-in-out infinite, nameGlow 2.5s ease-in-out infinite alternate}
+.name3d{font-size:clamp(2.5rem,11vw,6.5rem);font-weight:1000;letter-spacing:-.075em;line-height:1.05;position:relative;display:inline-block;color:#fff0b9;text-shadow:1px 1px 0 #c38b3e,2px 2px 0 #b67a32,3px 3px 0 #9d6429,4px 4px 0 #814d24,5px 5px 0 #60361e,0 0 24px #ffd76eaa,0 0 60px #b98cff88;transform-style:preserve-3d;animation:nameDance 5.5s ease-in-out infinite, nameGlow 2.5s ease-in-out infinite alternate}
 @keyframes nameDance{0%,100%{transform:rotateX(9deg) rotateY(-15deg) translateY(0) rotateZ(-2deg)}25%{transform:rotateX(-7deg) rotateY(17deg) translateY(-12px) rotateZ(2deg)}50%{transform:rotateX(12deg) rotateY(5deg) translateY(4px) rotateZ(-1deg)}75%{transform:rotateX(-9deg) rotateY(-18deg) translateY(-8px) rotateZ(2deg)}}
 @keyframes nameGlow{to{filter:drop-shadow(0 0 22px #ffce6c) drop-shadow(0 0 38px #ad83ff)}}
 .name3d:after{content:"JOVIAH";position:absolute;left:0;top:0;z-index:-1;color:#7a3b9e;transform:translate3d(0,9px,-12px);filter:blur(1px);opacity:.8}
@@ -53,20 +57,45 @@ button:active{transform:translateY(1px) scale(.98)}
 .message{max-width:590px;margin:20px auto 0;font-size:clamp(1.02rem,2.8vw,1.2rem);line-height:1.85;color:#f0efff}
 .signature{margin-top:25px;color:var(--gold);font-family:Georgia,serif;font-style:italic;font-size:1.3rem}
 .year-wrap{perspective:800px;margin:6px 0 14px}
-.year{font-size:clamp(5rem,22vw,11rem);line-height:.95;font-weight:1000;letter-spacing:-.1em;display:inline-block;background:linear-gradient(180deg,#fffbe4 0%,#ffd46c 35%,#e68bff 68%,#75d8ff 100%);background-size:100% 240%;background-clip:text;color:transparent;filter:drop-shadow(0 8px 0 #7c4c8a) drop-shadow(0 0 28px #f7c75f88);animation:yearMove 3.2s ease-in-out infinite,yearColor 5s linear infinite}
+.year{font-size:clamp(4.2rem,21vw,10rem);line-height:.95;font-weight:1000;letter-spacing:-.1em;display:inline-block;background:linear-gradient(180deg,#fffbe4 0%,#ffd46c 35%,#e68bff 68%,#75d8ff 100%);background-size:100% 240%;background-clip:text;color:transparent;filter:drop-shadow(0 8px 0 #7c4c8a) drop-shadow(0 0 28px #f7c75f88);animation:yearMove 3.2s ease-in-out infinite,yearColor 5s linear infinite}
 @keyframes yearMove{0%,100%{transform:rotateY(-17deg) rotateX(7deg) translateY(0) scale(1)}50%{transform:rotateY(17deg) rotateX(-8deg) translateY(-13px) scale(1.06)}}
 @keyframes yearColor{to{background-position:0 100%}}
-.photo-orbit{position:fixed;z-index:4;left:0;top:0;width:clamp(105px,17vw,178px);aspect-ratio:1;border-radius:50%;padding:5px;background:conic-gradient(#ffe58b,#ff8ec8,#8be7ff,#b58aff,#ffe58b);box-shadow:0 0 22px #f8d87999,0 0 55px #b68cff66;pointer-events:auto;touch-action:none;cursor:grab;will-change:transform}
+.photo-orbit{position:fixed;z-index:1;left:0;top:0;width:clamp(82px,14vw,148px);aspect-ratio:1;border-radius:50%;padding:5px;background:conic-gradient(#ffe58b,#ff8ec8,#8be7ff,#b58aff,#ffe58b);box-shadow:0 0 22px #f8d87999,0 0 55px #b68cff66;pointer-events:auto;touch-action:none;cursor:grab;will-change:transform}
 .photo-orbit:active{cursor:grabbing}
 .photo-orbit img{width:100%;height:100%;display:block;object-fit:cover;border-radius:50%;border:3px solid #10112c;background:#242447}
 .photo-orbit:after{content:"✦";position:absolute;right:1px;top:2px;color:#fff4b4;text-shadow:0 0 12px #ffd46c;font-size:1.5rem;animation:twinkle 1.5s ease-in-out infinite alternate}
 @keyframes twinkle{to{transform:rotate(40deg) scale(1.35);opacity:.5}}
 .photo-note{font-size:.72rem;color:#aeb6d5;margin-top:10px}
-.controls{position:fixed;z-index:8;right:14px;top:14px;display:flex;gap:8px}
+.controls{position:fixed;z-index:10;left:50%;top:max(8px,env(safe-area-inset-top));transform:translateX(-50%);width:max-content;max-width:calc(100vw - 16px);display:flex;justify-content:center;flex-wrap:wrap;gap:7px;padding:5px;border:1px solid #ffffff20;border-radius:15px;background:#090d25bb;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
 .controls button{font-size:.75rem;padding:10px 12px;border-radius:12px;background:#171b3ddd;color:#fff;border:1px solid #ffffff35;backdrop-filter:blur(12px)}
 .small{color:#b7bfdc;font-size:.82rem;margin-top:22px}
-.footer{position:relative;z-index:2;text-align:center;color:#858eb6;font-size:.7rem;margin-top:15px;letter-spacing:.1em}
-@media(max-width:560px){body{padding:12px}.shell{border-radius:24px;padding:27px 18px}.field{flex-direction:column}button{width:100%}.scene{min-height:135px}.controls{top:8px;right:8px}.controls button{padding:8px 9px}.photo-orbit{width:105px}}
+.footer{position:relative;z-index:2;width:100%;text-align:center;color:#858eb6;font-size:clamp(.58rem,2vw,.7rem);margin:2px auto 0;letter-spacing:.1em;line-height:1.5}
+.controls button{width:auto;min-height:36px;white-space:nowrap}
+@media(max-width:560px){
+  body{justify-content:flex-start;padding-top:68px}
+  .shell{width:100%;padding:25px 16px 26px;border-radius:22px}
+  .eyebrow{font-size:.62rem;letter-spacing:.19em;line-height:1.5}
+  h1{font-size:clamp(2rem,9vw,3.3rem);overflow-wrap:anywhere}
+  .lead{font-size:.96rem;line-height:1.65}
+  .field{flex-direction:column;gap:9px;margin-top:22px}
+  .field input,.field button{width:100%;min-height:50px}
+  .scene{min-height:120px;margin:15px auto}
+  .name-stage{min-height:82px;margin:12px auto}
+  .name3d{font-size:clamp(2.5rem,12vw,4.5rem);letter-spacing:-.065em}
+  .year{font-size:clamp(4rem,22vw,7rem)}
+  .message{font-size:1rem;line-height:1.72}
+  .controls{gap:5px;padding:4px}
+  .controls button{font-size:.68rem;padding:8px 9px;min-height:34px}
+  .photo-orbit{width:clamp(76px,22vw,108px)}
+}
+@media(max-width:360px){
+  .shell{padding-left:13px;padding-right:13px}
+  .controls button{font-size:.62rem;padding:7px 8px}
+  .name3d{font-size:2.35rem}
+}
+@media(min-width:900px) and (min-height:800px){.shell{padding-top:48px;padding-bottom:48px}}
+@media(hover:none){button:hover{transform:none;filter:none}}
+@media(prefers-reduced-motion:reduce){.aurora{animation:none!important}}
 body.motion-paused *,body.motion-paused *:before,body.motion-paused *:after{animation-play-state:paused!important}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important}}
 </style>
@@ -105,110 +134,306 @@ body.motion-paused *,body.motion-paused *:before,body.motion-paused *:after{anim
   </section>
 </main>
 <div class="footer">A NEW YEAR • A FRESH BEGINNING • 2027</div>
-<div class="photo-orbit hidden" id="photoOrbit" aria-label="Joviah's floating photo. Drag to move it."><img src="Joviah.jpeg" alt="Joviah"></div>
+<div class="photo-orbit hidden" id="photoOrbit" aria-label="Joviah's floating photo. Drag to move it."><img src="./Joviah.jpeg?v=20270101-r3" alt="Joviah"></div>
 <script>
 (() => {
+  "use strict";
+  const BUILD = "2027-01-01-r3";
   const allowedName = "Joviah";
-  const form = document.getElementById("nameForm");
-  const input = document.getElementById("visitorName");
-  const error = document.getElementById("error");
-  const welcome = document.getElementById("welcome");
-  const giftScreen = document.getElementById("giftScreen");
-  const finalScreen = document.getElementById("finalScreen");
-  const controls = document.getElementById("controls");
-  const photo = document.getElementById("photoOrbit");
+  const $ = id => document.getElementById(id);
+  const form = $("nameForm"), input = $("visitorName"), error = $("error");
+  const welcome = $("welcome"), giftScreen = $("giftScreen"), finalScreen = $("finalScreen");
+  const controls = $("controls"), photo = $("photoOrbit");
   const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  let paused = reduceMotion, soundOn = false, audioCtx = null, soundTimer = null;
+  let paused = reduceMotion, soundOn = false, audioCtx = null, photoRAF = 0;
+  let px = 12, py = 90, vx = 1.05, vy = .9, dragging = false, dragX = 0, dragY = 0;
+  let lastDirectionChange = 0;
 
-  form.addEventListener("submit", e => {
-    e.preventDefault();
-    const entered = input.value.trim().replace(/\s+/g," ");
-    if (entered.localeCompare(allowedName,undefined,{sensitivity:"accent"}) === 0) {
-      error.style.display="none"; welcome.classList.add("hidden"); giftScreen.classList.remove("hidden");
+  // Keep the public URL clean after any automatic update check/reload.
+  if (location.search.includes("__gift_reload=")) {
+    history.replaceState(null, "", location.pathname + location.hash);
+  }
+
+  // Best-effort automatic freshness check. It uses a one-time internal query,
+  // so visitors do not need to share or type a cache-bypass URL.
+  async function checkForFreshBuild() {
+    try {
+      const url = location.pathname + "?__gift_check=" + Date.now();
+      const response = await fetch(url, { cache: "no-store", credentials: "same-origin" });
+      if (!response.ok) return;
+      const latest = await response.text();
+      const match = latest.match(/<meta\s+name=["']gift-build["']\s+content=["']([^"']+)/i);
+      if (match && match[1] && match[1] !== BUILD) {
+        location.replace(location.pathname + "?__gift_reload=" + encodeURIComponent(match[1]));
+      }
+    } catch (_) { /* The page remains usable if a network check is unavailable. */ }
+  }
+  window.addEventListener("online", checkForFreshBuild);
+  setTimeout(checkForFreshBuild, 1200);
+  setInterval(checkForFreshBuild, 5 * 60 * 1000);
+
+  form.addEventListener("submit", event => {
+    event.preventDefault();
+    const entered = input.value.trim().replace(/\s+/g, " ");
+    if (entered.localeCompare(allowedName, undefined, { sensitivity: "accent" }) === 0) {
+      error.style.display = "none";
+      welcome.classList.add("hidden");
+      giftScreen.classList.remove("hidden");
       controls.classList.remove("hidden");
-      burst(innerWidth*.5,innerHeight*.38,95);
-    } else { error.style.display="block"; input.focus(); input.select(); }
-  });
-
-  document.getElementById("openGift").addEventListener("click", () => {
-    giftScreen.classList.add("hidden"); finalScreen.classList.remove("hidden");
-    photo.classList.remove("hidden"); startFireworks();
-    if(!paused) startPhotoMotion();
-  });
-
-  // Fireworks run continuously after the surprise is opened.
-  const canvas=document.getElementById("sky"),ctx=canvas.getContext("2d");
-  let w=0,h=0,dpr=1,stars=[],sparks=[],rockets=[],lastLaunch=0,lastFrame=0;
-  function resize(){
-    dpr=Math.min(devicePixelRatio||1,1.7);w=innerWidth;h=innerHeight;
-    canvas.width=w*dpr;canvas.height=h*dpr;canvas.style.width=w+"px";canvas.style.height=h+"px";ctx.setTransform(dpr,0,0,dpr,0,0);
-    stars=Array.from({length:Math.min(125,Math.floor(w*h/6800))},()=>({x:Math.random()*w,y:Math.random()*h,r:Math.random()*1.5+.25,p:Math.random()*6.28,s:Math.random()*.018+.005}));
-  }
-  const colors=["#ffe9a6","#f4c65e","#ffffff","#d9c8ff","#ffb9d0","#8be7ff","#ff8b7d"];
-  function burst(x,y,amount=68){
-    for(let i=0;i<amount;i++){const a=Math.random()*Math.PI*2,sp=1+Math.random()*4.5,life=48+Math.random()*45;sparks.push({x,y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,life,max:life,color:colors[(Math.random()*colors.length)|0],size:1+Math.random()*2.1,drag:.985})}
-  }
-  function launch(){
-    const x=w*(.1+Math.random()*.8),y=h*(.12+Math.random()*.42);
-    rockets.push({x,y:h+8,tx:x,ty:y,vy:-(5+Math.random()*3.5),color:colors[(Math.random()*colors.length)|0],trail:[]});
-  }
-  function frame(t){
-    const dt=Math.min(32,t-(lastFrame||t));lastFrame=t;
-    ctx.clearRect(0,0,w,h);
-    for(const s of stars){s.p+=s.s*dt/16;ctx.globalAlpha=.2+(Math.sin(s.p)+1)*.3;ctx.fillStyle="#fff1c5";ctx.beginPath();ctx.arc(s.x,s.y,s.r,0,Math.PI*2);ctx.fill()}
-    ctx.globalAlpha=1;
-    if(!paused && finalScreen.classList.contains("hidden")===false && t-lastLaunch>=(innerWidth<600?880:620)){launch();lastLaunch=t}
-    if(!paused){
-      rockets=rockets.filter(r=>r.y>r.ty);
-      for(const r of rockets){r.y+=r.vy*dt/16;r.trail.push({x:r.x,y:r.y});if(r.trail.length>7)r.trail.shift();ctx.strokeStyle=r.color;ctx.lineWidth=2;ctx.beginPath();r.trail.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.stroke();if(r.y<=r.ty){burst(r.x,r.y,75);r.y=-999}}
+      burst(width * .5, height * .38, 80, false);
+    } else {
+      error.style.display = "block";
+      input.focus();
+      input.select();
     }
-    sparks=sparks.filter(p=>p.life>0);
-    for(const p of sparks){p.x+=p.vx*dt/16;p.y+=p.vy*dt/16;p.vy+=.035*dt/16;p.vx*=p.drag;p.life-=dt/16;ctx.globalAlpha=Math.max(0,p.life/p.max);ctx.fillStyle=p.color;ctx.shadowBlur=8;ctx.shadowColor=p.color;ctx.beginPath();ctx.arc(p.x,p.y,p.size,0,Math.PI*2);ctx.fill()}
-    ctx.shadowBlur=0;ctx.globalAlpha=1;requestAnimationFrame(frame);
-  }
-  function startFireworks(){burst(w*.25,h*.3,100);burst(w*.72,h*.24,100);lastLaunch=0}
-  resize();addEventListener("resize",resize);requestAnimationFrame(frame);
+  });
 
-  // Floating photo: autonomous smooth travel, edge bouncing, and mouse/touch dragging.
-  let px=innerWidth*.5,py=innerHeight*.25,vx=1.35,vy=1.05,photoRAF=0,drag=false,dx=0,dy=0,lastMove=0;
-  function startPhotoMotion(){if(photoRAF||paused)return;function move(now){
-    if(!drag&&!paused){const size=photo.getBoundingClientRect().width;px+=vx;py+=vy;
-      if(px<4||px+size>innerWidth-4){vx*=-1;px=Math.max(4,Math.min(innerWidth-size-4,px))}
-      if(py<4||py+size>innerHeight-4){vy*=-1;py=Math.max(4,Math.min(innerHeight-size-4,py))}
-      if(now-lastMove>2200){if(Math.random()<.22)vx+=(Math.random()-.5)*.5;if(Math.random()<.22)vy+=(Math.random()-.5)*.5;vx=Math.max(-2.2,Math.min(2.2,vx));vy=Math.max(-2.2,Math.min(2.2,vy));lastMove=now}
+  $("openGift").addEventListener("click", () => {
+    giftScreen.classList.add("hidden");
+    finalScreen.classList.remove("hidden");
+    photo.classList.remove("hidden");
+    startFireworks();
+    if (!paused) startPhotoMotion();
+  });
+
+  // Responsive canvas: capped pixel density and particle counts protect phones.
+  const canvas = $("sky"), ctx = canvas.getContext("2d", { alpha: true });
+  let width = 0, height = 0, dpr = 1, stars = [], sparks = [], rockets = [];
+  let lastLaunch = 0, lastFrame = 0, fireworkStarted = false;
+  const colors = ["#ffe9a6", "#f4c65e", "#ffffff", "#d9c8ff", "#ffb9d0", "#8be7ff", "#ff8b7d"];
+  const isSmall = () => window.innerWidth < 600;
+  function resize() {
+    dpr = Math.min(window.devicePixelRatio || 1, isSmall() ? 1.25 : 1.5);
+    width = window.innerWidth;
+    height = window.innerHeight;
+    canvas.width = Math.round(width * dpr);
+    canvas.height = Math.round(height * dpr);
+    canvas.style.width = width + "px";
+    canvas.style.height = height + "px";
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const count = Math.min(isSmall() ? 55 : 105, Math.floor(width * height / (isSmall() ? 11500 : 7600)));
+    stars = Array.from({ length: count }, () => ({
+      x: Math.random() * width, y: Math.random() * height,
+      r: Math.random() * 1.25 + .25, phase: Math.random() * 6.28,
+      speed: Math.random() * .014 + .004
+    }));
+    keepPhotoInBounds();
+  }
+  function playFireworkSound() {
+    if (!soundOn) return;
+    try {
+      const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+      if (!AudioContextClass) return;
+      audioCtx = audioCtx || new AudioContextClass();
+      if (audioCtx.state === "suspended") audioCtx.resume();
+
+      const now = audioCtx.currentTime;
+      const master = audioCtx.createGain();
+      master.gain.setValueAtTime(.0001, now);
+      master.gain.exponentialRampToValueAtTime(.11, now + .018);
+      master.gain.exponentialRampToValueAtTime(.0001, now + .52);
+      master.connect(audioCtx.destination);
+
+      // Soft low boom.
+      const boom = audioCtx.createOscillator();
+      const boomGain = audioCtx.createGain();
+      boom.type = "sine";
+      boom.frequency.setValueAtTime(105 + Math.random() * 45, now);
+      boom.frequency.exponentialRampToValueAtTime(42, now + .42);
+      boomGain.gain.setValueAtTime(.7, now);
+      boomGain.gain.exponentialRampToValueAtTime(.001, now + .45);
+      boom.connect(boomGain); boomGain.connect(master);
+      boom.start(now); boom.stop(now + .47);
+
+      // Short filtered crackle.
+      const length = Math.floor(audioCtx.sampleRate * .24);
+      const buffer = audioCtx.createBuffer(1, length, audioCtx.sampleRate);
+      const data = buffer.getChannelData(0);
+      for (let i = 0; i < length; i++) {
+        const fade = 1 - i / length;
+        data[i] = (Math.random() * 2 - 1) * fade * fade;
+      }
+      const noise = audioCtx.createBufferSource();
+      const filter = audioCtx.createBiquadFilter();
+      const noiseGain = audioCtx.createGain();
+      filter.type = "bandpass";
+      filter.frequency.value = 1250 + Math.random() * 1500;
+      filter.Q.value = .65;
+      noiseGain.gain.value = .36;
+      noise.buffer = buffer;
+      noise.connect(filter); filter.connect(noiseGain); noiseGain.connect(master);
+      noise.start(now + .015);
+    } catch (_) {}
+  }
+
+  function burst(x, y, amount = 68, withSound = true) {
+    if (withSound && !finalScreen.classList.contains("hidden")) playFireworkSound();
+    const cap = isSmall() ? 520 : 950;
+    for (let i = 0; i < amount && sparks.length < cap; i++) {
+      const angle = Math.random() * Math.PI * 2;
+      const speed = (1 + Math.random() * 4.1) * (isSmall() ? .82 : 1);
+      const life = 42 + Math.random() * 42;
+      sparks.push({
+        x, y, vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed,
+        life, max: life, color: colors[(Math.random() * colors.length) | 0],
+        size: .8 + Math.random() * 1.8, drag: .985
+      });
     }
-    photo.style.transform=`translate3d(${px}px,${py}px,0) rotate(${Math.sin(now/700)*9}deg)`;
-    photoRAF=requestAnimationFrame(move);
-  }photoRAF=requestAnimationFrame(move)}
-  photo.addEventListener("pointerdown",e=>{drag=true;photo.setPointerCapture(e.pointerId);const r=photo.getBoundingClientRect();dx=e.clientX-r.left;dy=e.clientY-r.top;});
-  photo.addEventListener("pointermove",e=>{if(!drag)return;px=e.clientX-dx;py=e.clientY-dy;photo.style.transform=`translate3d(${px}px,${py}px,0)`});
-  const release=()=>{if(drag){drag=false;vx+=(Math.random()-.5)*1.4;vy+=(Math.random()-.5)*1.4}};
-  photo.addEventListener("pointerup",release);photo.addEventListener("pointercancel",release);
-
-  // Optional synthesized firework crackle: no audio file or external library required.
-  function popSound(){
-    if(!soundOn)return;
-    try{
-      audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();
-      if(audioCtx.state==="suspended")audioCtx.resume();
-      const duration=.16+Math.random()*.22,n=Math.floor(audioCtx.sampleRate*duration);
-      const buffer=audioCtx.createBuffer(1,n,audioCtx.sampleRate),data=buffer.getChannelData(0);
-      for(let i=0;i<n;i++){const fade=1-i/n;data[i]=(Math.random()*2-1)*fade*fade}
-      const src=audioCtx.createBufferSource(),gain=audioCtx.createGain(),filter=audioCtx.createBiquadFilter();
-      filter.type="lowpass";filter.frequency.value=900+Math.random()*1800;gain.gain.value=.055;
-      src.buffer=buffer;src.connect(filter);filter.connect(gain);gain.connect(audioCtx.destination);src.start();
-    }catch(_){}
   }
-  const soundButton=document.getElementById("soundToggle");
-  soundButton.addEventListener("click",()=>{
-    soundOn=!soundOn;soundButton.textContent=soundOn?"♫ Sound: On":"♫ Sound: Off";
-    if(soundOn){popSound();soundTimer=setInterval(popSound,850)}else{clearInterval(soundTimer);soundTimer=null}
+  function launch() {
+    const x = width * (.1 + Math.random() * .8);
+    const targetY = height * (.13 + Math.random() * .34);
+    rockets.push({
+      x, y: height + 5, targetY,
+      vy: -(5.2 + Math.random() * 2.7),
+      color: colors[(Math.random() * colors.length) | 0], trail: []
+    });
+  }
+  function drawFrame(time) {
+    const dt = Math.min(32, time - (lastFrame || time));
+    lastFrame = time;
+    ctx.clearRect(0, 0, width, height);
+
+    for (const star of stars) {
+      star.phase += star.speed * dt;
+      ctx.globalAlpha = .16 + (Math.sin(star.phase) + 1) * .27;
+      ctx.fillStyle = "#fff1c5";
+      ctx.beginPath(); ctx.arc(star.x, star.y, star.r, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+
+    const showingFinal = !finalScreen.classList.contains("hidden");
+    if (!paused && showingFinal && time - lastLaunch > (isSmall() ? 1250 : 850)) {
+      launch();
+      lastLaunch = time;
+    }
+
+    if (!paused) {
+      const active = [];
+      for (const rocket of rockets) {
+        rocket.y += rocket.vy * dt / 16;
+        rocket.trail.push({ x: rocket.x, y: rocket.y });
+        if (rocket.trail.length > 6) rocket.trail.shift();
+        ctx.strokeStyle = rocket.color;
+        ctx.lineWidth = isSmall() ? 1.2 : 1.7;
+        ctx.beginPath();
+        rocket.trail.forEach((point, i) => i ? ctx.lineTo(point.x, point.y) : ctx.moveTo(point.x, point.y));
+        ctx.stroke();
+        if (rocket.y <= rocket.targetY) burst(rocket.x, rocket.y, isSmall() ? 44 : 66, true);
+        else active.push(rocket);
+      }
+      rockets = active;
+    }
+
+    const alive = [];
+    for (const particle of sparks) {
+      particle.x += particle.vx * dt / 16;
+      particle.y += particle.vy * dt / 16;
+      particle.vy += .032 * dt / 16;
+      particle.vx *= particle.drag;
+      particle.life -= dt / 16;
+      if (particle.life <= 0) continue;
+      alive.push(particle);
+      ctx.globalAlpha = Math.max(0, particle.life / particle.max);
+      ctx.fillStyle = particle.color;
+      ctx.shadowBlur = isSmall() ? 4 : 7;
+      ctx.shadowColor = particle.color;
+      ctx.beginPath(); ctx.arc(particle.x, particle.y, particle.size, 0, Math.PI * 2); ctx.fill();
+    }
+    sparks = alive;
+    ctx.shadowBlur = 0;
+    ctx.globalAlpha = 1;
+    requestAnimationFrame(drawFrame);
+  }
+  function startFireworks() {
+    if (fireworkStarted) return;
+    fireworkStarted = true;
+    burst(width * .23, height * .28, isSmall() ? 55 : 85, false);
+    burst(width * .76, height * .22, isSmall() ? 55 : 85, false);
+    lastLaunch = 0;
+  }
+
+  // The photograph travels only within the visible viewport and stays behind
+  // the main glass panel, preventing it from covering text or buttons.
+  function photoSize() { return photo.getBoundingClientRect().width || 92; }
+  function keepPhotoInBounds() {
+    const size = photoSize();
+    px = Math.max(4, Math.min(width - size - 4, px));
+    py = Math.max(70, Math.min(height - size - 6, py));
+  }
+  function startPhotoMotion() {
+    if (photoRAF || paused) return;
+    function move(now) {
+      if (!dragging && !paused) {
+        px += vx; py += vy;
+        const size = photoSize();
+        if (px < 4 || px + size > width - 4) {
+          vx *= -1; px = Math.max(4, Math.min(width - size - 4, px));
+        }
+        if (py < 70 || py + size > height - 5) {
+          vy *= -1; py = Math.max(70, Math.min(height - size - 5, py));
+        }
+        if (now - lastDirectionChange > 2600) {
+          if (Math.random() < .5) vx += (Math.random() - .5) * .32;
+          if (Math.random() < .5) vy += (Math.random() - .5) * .32;
+          vx = Math.max(-1.65, Math.min(1.65, vx));
+          vy = Math.max(-1.45, Math.min(1.45, vy));
+          lastDirectionChange = now;
+        }
+      }
+      photo.style.transform = `translate3d(${px}px,${py}px,0) rotate(${Math.sin(now / 700) * 7}deg)`;
+      photoRAF = requestAnimationFrame(move);
+    }
+    photoRAF = requestAnimationFrame(move);
+  }
+  photo.addEventListener("pointerdown", event => {
+    dragging = true;
+    photo.setPointerCapture(event.pointerId);
+    const rect = photo.getBoundingClientRect();
+    dragX = event.clientX - rect.left; dragY = event.clientY - rect.top;
   });
-  document.getElementById("motionToggle").addEventListener("click",e=>{
-    paused=!paused;document.body.classList.toggle("motion-paused",paused);e.currentTarget.textContent=paused?"▶ Resume motion":"Ⅱ Pause motion";
-    if(!paused&& !finalScreen.classList.contains("hidden"))startPhotoMotion();
-    if(paused){cancelAnimationFrame(photoRAF);photoRAF=0}
+  photo.addEventListener("pointermove", event => {
+    if (!dragging) return;
+    px = event.clientX - dragX; py = event.clientY - dragY;
+    keepPhotoInBounds();
+    photo.style.transform = `translate3d(${px}px,${py}px,0)`;
   });
+  function stopDragging() {
+    if (!dragging) return;
+    dragging = false;
+    vx = (Math.random() < .5 ? -1 : 1) * (1 + Math.random() * .45);
+    vy = (Math.random() < .5 ? -1 : 1) * (.7 + Math.random() * .5);
+  }
+  photo.addEventListener("pointerup", stopDragging);
+  photo.addEventListener("pointercancel", stopDragging);
+
+  const soundButton = $("soundToggle");
+  soundButton.addEventListener("click", async () => {
+    soundOn = !soundOn;
+    soundButton.textContent = soundOn ? "♫ Firework sound: On" : "♫ Firework sound: Off";
+    if (soundOn) {
+      try {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (AudioContextClass) {
+          audioCtx = audioCtx || new AudioContextClass();
+          await audioCtx.resume();
+          playFireworkSound();
+        }
+      } catch (_) {}
+    }
+  });
+  $("motionToggle").addEventListener("click", event => {
+    paused = !paused;
+    document.body.classList.toggle("motion-paused", paused);
+    event.currentTarget.textContent = paused ? "▶ Resume motion" : "Ⅱ Pause motion";
+    if (!paused && !finalScreen.classList.contains("hidden")) startPhotoMotion();
+    if (paused && photoRAF) { cancelAnimationFrame(photoRAF); photoRAF = 0; }
+  });
+
+  resize();
+  window.addEventListener("resize", resize, { passive: true });
+  window.addEventListener("orientationchange", () => setTimeout(resize, 250), { passive: true });
+  requestAnimationFrame(drawFrame);
 })();
 </script>
 </body>
