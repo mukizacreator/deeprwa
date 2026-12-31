@@ -93,15 +93,16 @@ async function sendEmailRaw(to, subject, html) {
 
 
 function logBrevoError(label, err) {
+  const body = err?.response?.body || err?.body || {};
   console.error(`❌ ${label}`, {
     message: err?.message || null,
     status: err?.status || err?.statusCode || null,
-    code: err?.code || null,
+    code: body?.code || err?.code || null,
+    detail: body?.message || null,
     causeCode: err?.cause?.code || null,
     causeMessage: err?.cause?.message || null
   });
 }
-
 
 async function sendEmailCode(toEmail, code, purpose = 'verification') {
   if (!brevoClient) { console.error('❌ Brevo not configured'); return false; }
