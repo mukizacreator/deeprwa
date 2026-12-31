@@ -91,6 +91,18 @@ async function sendEmailRaw(to, subject, html) {
   return await brevoClient.sendTransacEmail(m);
 }
 
+
+function logBrevoError(label, err) {
+  console.error(`❌ ${label}`, {
+    message: err?.message || null,
+    status: err?.status || err?.statusCode || null,
+    code: err?.code || null,
+    causeCode: err?.cause?.code || null,
+    causeMessage: err?.cause?.message || null
+  });
+}
+
+
 async function sendEmailCode(toEmail, code, purpose = 'verification') {
   if (!brevoClient) { console.error('❌ Brevo not configured'); return false; }
   const subject = ACTION_SUBJECTS[purpose] || 'DeepRWA verification code';
@@ -100,7 +112,7 @@ async function sendEmailCode(toEmail, code, purpose = 'verification') {
     console.log(`✅ Email sent to ${toEmail} (${purpose}) — id: ${r?.body?.messageId || 'n/a'}`);
     return true;
   } catch (err) {
-    console.warn(`⚠️  Brevo attempt 1 failed for ${toEmail}: ${err.message}. Retry in 1.5s…`);
+    logBrevoError(`Brevo attempt 1 failed for ${toEmail}`, err);
   }
   await new Promise(r => setTimeout(r, 1500));
   try {
@@ -108,7 +120,7 @@ async function sendEmailCode(toEmail, code, purpose = 'verification') {
     console.log(`✅ Email sent (retry) to ${toEmail} (${purpose}) — id: ${r?.body?.messageId || 'n/a'}`);
     return true;
   } catch (err) {
-    console.error(`❌ Retry also failed for ${toEmail}: ${err.message || err}`);
+    logBrevoError(`Retry also failed for ${toEmail}`, err);
     return false;
   }
 }
