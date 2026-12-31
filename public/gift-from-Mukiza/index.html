@@ -4,16 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#08091e">
-<meta name="gift-build" content="2027-01-01-r4">
+<meta name="gift-build" content="2027-01-01-r5">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<link rel="icon" type="image/png" href="./av.png?v=20270101-r4">
-<link rel="shortcut icon" type="image/png" href="./av.png?v=20270101-r4">
-<link rel="apple-touch-icon" href="./av.png?v=20270101-r4">
+<link rel="icon" type="image/png" href="./av.png?v=20270101-r5">
+<link rel="shortcut icon" type="image/png" href="./av.png?v=20270101-r5">
+<link rel="apple-touch-icon" href="./av.png?v=20270101-r5">
 <meta property="og:title" content="A New Year Surprise for Joviah">
 <meta property="og:description" content="A little sparkle and a brand-new beginning.">
-<meta property="og:image" content="./av.png?v=20270101-r4">
+<meta property="og:image" content="./av.png?v=20270101-r5">
 <title>A New Year Surprise for Joviah</title>
 <style>
 :root{--gold:#ffe7a0;--pink:#ff9bc9;--blue:#8bdcff;--ink:#08091e}
@@ -23,6 +23,9 @@ body{margin:0;min-height:100vh;min-height:100svh;min-height:100dvh;width:100%;ov
 #sky{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
 .aurora{position:fixed;inset:-35%;pointer-events:none;z-index:0;opacity:.32;filter:blur(55px);background:conic-gradient(from 0deg at 50% 50%,transparent,#542f9b55,#176f9a44,transparent,#a34c8655,transparent);animation:aurora 24s linear infinite}
 @keyframes aurora{to{transform:rotate(360deg)}}
+.prism{position:fixed;z-index:1;width:clamp(26px,5vw,58px);aspect-ratio:1;pointer-events:none;opacity:.55;transform-style:preserve-3d;background:linear-gradient(135deg,#fff7c8aa,#b88bff44 45%,#6fe7ff66);border:1px solid #ffffff55;clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%);filter:drop-shadow(0 0 18px #c69aff88);animation:prismDrift 8s ease-in-out infinite}
+.prism-one{left:7%;top:24%;animation-delay:-2s}.prism-two{right:8%;top:32%;width:clamp(22px,4vw,44px);animation-delay:-5s}.prism-three{right:14%;bottom:12%;width:clamp(18px,3vw,34px);animation-delay:-3.5s}
+@keyframes prismDrift{0%,100%{transform:translate3d(0,0,0) rotateX(0) rotateY(0) rotateZ(0)}50%{transform:translate3d(12px,-22px,30px) rotateX(55deg) rotateY(65deg) rotateZ(35deg)}}
 .shell{position:relative;z-index:3;width:min(100%,760px);min-width:0;margin:auto;text-align:center;padding:clamp(20px,4.5vw,48px);border:1px solid #ffffff25;border-radius:clamp(18px,4vw,30px);background:linear-gradient(145deg,#ffffff19,#ffffff0a);box-shadow:0 22px 75px #0008,inset 0 1px #ffffff25;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);overflow:hidden}
 .shell:before{content:"";position:absolute;inset:-2px;pointer-events:none;background:linear-gradient(115deg,transparent 20%,#ffffff0b 48%,transparent 70%);transform:translateX(-100%);animation:shine 8s ease-in-out infinite}
 @keyframes shine{0%,45%{transform:translateX(-100%)}75%,100%{transform:translateX(100%)}}
@@ -54,7 +57,7 @@ button:active{transform:translateY(1px) scale(.98)}
 .gift:before{width:17px;height:108px;left:60px;top:22px;transform:rotateY(-18deg)}
 .gift:after{height:16px;width:114px;left:12px;top:51px;transform:rotateY(-18deg)}
 @keyframes giftFloat{0%,100%{transform:translateY(0) rotateY(-12deg) rotateX(5deg)}50%{transform:translateY(-18px) rotateY(18deg) rotateX(-7deg)}}
-.message{max-width:590px;margin:20px auto 0;font-size:clamp(1.02rem,2.8vw,1.2rem);line-height:1.85;color:#f0efff}
+.card-toggle{display:block;margin:8px auto 12px;padding:9px 14px;min-height:36px;font-size:.75rem;border:1px solid #ffffff38;color:#fff;background:linear-gradient(135deg,#343b70dd,#704c91dd);box-shadow:0 5px 20px #0005;position:relative;z-index:2}\n#finalScreen.card-collapsed .year-wrap,#finalScreen.card-collapsed .name-stage,#finalScreen.card-collapsed h1,#finalScreen.card-collapsed .message,#finalScreen.card-collapsed .signature,#finalScreen.card-collapsed .small,#finalScreen.card-collapsed .photo-note{display:none!important}\n#finalScreen.card-collapsed{min-height:0;padding:4px 0 2px}\n#finalScreen.card-collapsed .eyebrow{margin:4px 0 8px}\n.message{max-width:590px;margin:20px auto 0;font-size:clamp(1.02rem,2.8vw,1.2rem);line-height:1.85;color:#f0efff}
 .signature{margin-top:25px;color:var(--gold);font-family:Georgia,serif;font-style:italic;font-size:1.3rem}
 .year-wrap{perspective:800px;margin:6px 0 14px}
 .year{font-size:clamp(4.2rem,21vw,10rem);line-height:.95;font-weight:1000;letter-spacing:-.1em;display:inline-block;background:linear-gradient(180deg,#fffbe4 0%,#ffd46c 35%,#e68bff 68%,#75d8ff 100%);background-size:100% 240%;background-clip:text;color:transparent;filter:drop-shadow(0 8px 0 #7c4c8a) drop-shadow(0 0 28px #f7c75f88);animation:yearMove 3.2s ease-in-out infinite,yearColor 5s linear infinite}
@@ -101,8 +104,8 @@ body.motion-paused *,body.motion-paused *:before,body.motion-paused *:after{anim
 </style>
 </head>
 <body>
-<canvas id="sky" aria-hidden="true"></canvas><div class="aurora"></div>
-<div class="controls hidden" id="controls"><button id="soundToggle" type="button">♫ Sound: Off</button><button id="motionToggle" type="button">Ⅱ Pause motion</button></div>
+<canvas id="sky" aria-hidden="true"></canvas><div class="aurora"></div><div class="prism prism-one" aria-hidden="true"></div><div class="prism prism-two" aria-hidden="true"></div><div class="prism prism-three" aria-hidden="true"></div>
+<div class="controls hidden" id="controls"><button id="soundToggle" type="button">♫ Firework sound: On</button><button id="motionToggle" type="button">Ⅱ Pause motion</button></div>
 <main class="shell">
   <section id="welcome">
     <div class="eyebrow">A little something, just for you</div>
@@ -124,6 +127,7 @@ body.motion-paused *,body.motion-paused *:before,body.motion-paused *:after{anim
   </section>
   <section id="finalScreen" class="hidden">
     <div class="eyebrow">A new chapter begins • made just for you</div>
+    <button class="card-toggle" id="cardToggle" type="button" aria-expanded="true">− Minimize message</button>
     <div class="year-wrap"><div class="year">2027</div></div>
     <div class="name-stage"><div class="name3d">JOVIAH</div></div>
     <h1 class="gold">Happy New Year!</h1>
@@ -134,18 +138,18 @@ body.motion-paused *,body.motion-paused *:before,body.motion-paused *:after{anim
   </section>
 </main>
 <div class="footer">A NEW YEAR • A FRESH BEGINNING • 2027</div>
-<div class="photo-orbit hidden" id="photoOrbit" aria-label="Joviah's floating photo. Drag to move it."><img src="./Joviah.jpeg?v=20270101-r4" alt="Joviah"></div>
+<div class="photo-orbit hidden" id="photoOrbit" aria-label="Joviah's floating photo. Drag to move it."><img src="./Joviah.jpeg?v=20270101-r5" alt="Joviah"></div>
 <script>
 (() => {
   "use strict";
-  const BUILD = "2027-01-01-r4";
+  const BUILD = "2027-01-01-r5";
   const allowedName = "Joviah";
   const $ = id => document.getElementById(id);
   const form = $("nameForm"), input = $("visitorName"), error = $("error");
   const welcome = $("welcome"), giftScreen = $("giftScreen"), finalScreen = $("finalScreen");
   const controls = $("controls"), photo = $("photoOrbit");
   const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  let paused = reduceMotion, soundOn = false, audioCtx = null, photoRAF = 0;
+  let paused = reduceMotion, soundOn = true, audioCtx = null, photoRAF = 0;
   let px = 12, py = 90, vx = 1.05, vy = .9, dragging = false, dragX = 0, dragY = 0;
   let lastDirectionChange = 0;
 
@@ -193,6 +197,16 @@ body.motion-paused *,body.motion-paused *:before,body.motion-paused *:after{anim
     finalScreen.classList.remove("hidden");
     photo.classList.remove("hidden");
     startFireworks();
+    // Audio is enabled by default, then unlocked by this user tap (mobile
+    // browsers block audible autoplay until a gesture).
+    soundButton.textContent = "♫ Firework sound: On";
+    try {
+      const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+      if (AudioContextClass) {
+        audioCtx = audioCtx || new AudioContextClass();
+        audioCtx.resume().then(() => playFireworkSound()).catch(() => {});
+      }
+    } catch (_) {}
     if (!paused) startPhotoMotion();
   });
 
@@ -285,7 +299,7 @@ body.motion-paused *,body.motion-paused *:before,body.motion-paused *:after{anim
     const targetY = height * (.13 + Math.random() * .34);
     rockets.push({
       x, y: height + 5, targetY,
-      vy: -(5.2 + Math.random() * 2.7),
+      vy: -(6.4 + Math.random() * 3.2),
       color: colors[(Math.random() * colors.length) | 0], trail: []
     });
   }
@@ -303,7 +317,7 @@ body.motion-paused *,body.motion-paused *:before,body.motion-paused *:after{anim
     ctx.globalAlpha = 1;
 
     const showingFinal = !finalScreen.classList.contains("hidden");
-    if (!paused && showingFinal && time - lastLaunch > (isSmall() ? 1250 : 850)) {
+    if (!paused && showingFinal && time - lastLaunch > (isSmall() ? 760 : 560)) {
       launch();
       lastLaunch = time;
     }
@@ -422,6 +436,13 @@ body.motion-paused *,body.motion-paused *:before,body.motion-paused *:after{anim
       } catch (_) {}
     }
   });
+  const cardToggle = $("cardToggle");
+  cardToggle.addEventListener("click", () => {
+    const collapsed = finalScreen.classList.toggle("card-collapsed");
+    cardToggle.textContent = collapsed ? "＋ Expand message" : "− Minimize message";
+    cardToggle.setAttribute("aria-expanded", String(!collapsed));
+  });
+
   $("motionToggle").addEventListener("click", event => {
     paused = !paused;
     document.body.classList.toggle("motion-paused", paused);
