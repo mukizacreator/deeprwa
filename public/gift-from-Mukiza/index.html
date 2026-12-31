@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#080b20">
+<title>A Little New Year Surprise</title>
+<style>
+:root{--gold:#f7d98a;--gold2:#fff0bd;--ink:#080b20;--muted:#b9bfd9}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;color:#fff;background:var(--ink)}
+body{min-height:100svh;overflow-x:hidden;background:radial-gradient(ellipse at 50% 115%,#26316b 0%,#11183d 38%,#080b20 75%);display:grid;place-items:center;padding:22px}
+#sky{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
+.glow{position:fixed;width:42vw;height:42vw;max-width:520px;max-height:520px;border-radius:50%;filter:blur(90px);opacity:.16;pointer-events:none;background:#9d7cff;top:-20vw;right:-12vw}
+.shell{position:relative;z-index:1;width:min(100%,720px);text-align:center;padding:clamp(22px,5vw,52px);border:1px solid #ffffff20;border-radius:30px;background:linear-gradient(145deg,#ffffff12,#ffffff05);box-shadow:0 28px 100px #0008,inset 0 1px #ffffff20;backdrop-filter:blur(18px);overflow:hidden}
+.eyebrow{font-size:.72rem;letter-spacing:.28em;text-transform:uppercase;color:var(--gold);font-weight:700}
+h1{font-size:clamp(2.4rem,8vw,5rem);line-height:.98;letter-spacing:-.055em;margin:18px 0 14px;text-wrap:balance}
+.gold{background:linear-gradient(110deg,#fff4c9,#e9bd61 40%,#fff0ba 65%,#c99539);background-clip:text;color:transparent;text-shadow:0 10px 38px #e7bd6030}
+.lead{max-width:520px;margin:0 auto;color:var(--muted);font-size:clamp(.98rem,2.5vw,1.12rem);line-height:1.7}
+.field{display:flex;gap:10px;max-width:460px;margin:30px auto 0}
+input{min-width:0;flex:1;padding:16px 18px;border-radius:15px;border:1px solid #ffffff35;background:#080d25b8;color:#fff;font:inherit;outline:none;box-shadow:inset 0 2px 12px #0004}
+input:focus{border-color:var(--gold);box-shadow:0 0 0 3px #f7d98a20}
+button{border:0;border-radius:15px;padding:15px 21px;font:700 .95rem inherit;color:#20180a;background:linear-gradient(135deg,#fff0bd,#d5a94f);cursor:pointer;box-shadow:0 8px 28px #d6a84b35;transition:transform .2s,filter .2s}
+button:hover{transform:translateY(-2px);filter:brightness(1.08)}
+button:active{transform:translateY(1px)}
+.hint{margin-top:13px;color:#929bbd;font-size:.78rem}
+.error{display:none;max-width:460px;margin:18px auto 0;padding:13px 16px;border:1px solid #ffb6c355;border-radius:14px;background:linear-gradient(120deg,#6b254b88,#29234fbb);box-shadow:0 12px 35px #0005;animation:pop .38s cubic-bezier(.2,1.5,.5,1);color:#ffe4ed}
+@keyframes pop{from{opacity:0;transform:perspective(500px) rotateX(-18deg) translateY(12px) scale(.88)}to{opacity:1;transform:none}}
+.hidden{display:none!important}
+.scene{perspective:1000px;margin:28px auto 4px;min-height:155px;display:grid;place-items:center}
+.gift{width:130px;height:130px;position:relative;transform-style:preserve-3d;animation:float 4s ease-in-out infinite;filter:drop-shadow(0 20px 30px #0008)}
+.gift .box{position:absolute;left:15px;bottom:4px;width:100px;height:78px;border-radius:8px;background:linear-gradient(135deg,#e7c16c,#8b5b24);transform:rotateX(-12deg) rotateY(-18deg);box-shadow:inset 8px 0 12px #fff3}
+.gift .lid{position:absolute;left:8px;top:24px;width:114px;height:27px;border-radius:7px;background:linear-gradient(120deg,#ffe9a3,#bd8735);transform:rotateX(-12deg) rotateY(-18deg);z-index:2}
+.gift:before,.gift:after{content:"";position:absolute;z-index:3;background:linear-gradient(90deg,#fff0b5,#c18b39);box-shadow:0 0 15px #f7d98a55}
+.gift:before{width:17px;height:105px;left:56px;top:22px;transform:rotateY(-18deg)}
+.gift:after{height:16px;width:110px;left:10px;top:49px;transform:rotateY(-18deg)}
+@keyframes float{0%,100%{transform:translateY(0) rotateY(-8deg)}50%{transform:translateY(-13px) rotateY(10deg)}}
+.message{max-width:570px;margin:20px auto 0;font-size:clamp(1.02rem,2.8vw,1.2rem);line-height:1.85;color:#e8e9f5}
+.signature{margin-top:25px;color:var(--gold);font-family:Georgia,serif;font-style:italic;font-size:1.25rem}
+.year{font-size:clamp(4rem,18vw,9rem);line-height:1;font-weight:900;letter-spacing:-.08em;margin:8px 0;background:linear-gradient(#fff7d9,#e5b953 55%,#a66e25);background-clip:text;color:transparent;text-shadow:0 12px 50px #f2ca6a30}
+.small{color:#aeb6d5;font-size:.8rem;margin-top:22px}
+.footer{position:relative;z-index:1;text-align:center;color:#7781a8;font-size:.72rem;margin-top:16px;letter-spacing:.08em}
+@media(max-width:560px){body{padding:14px}.shell{border-radius:24px;padding:28px 19px}.field{flex-direction:column}button{width:100%}.scene{min-height:140px}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<canvas id="sky" aria-hidden="true"></canvas><div class="glow"></div>
+<main class="shell">
+  <section id="welcome">
+    <div class="eyebrow">A little something, just for you</div>
+    <h1>Before the year<br><span class="gold">turns a page...</span></h1>
+    <p class="lead">There is a little New Year surprise waiting here. Enter your name to unlock it.</p>
+    <form class="field" id="nameForm">
+      <input id="visitorName" type="text" placeholder="Enter your name" autocomplete="given-name" aria-label="Your name" required>
+      <button type="submit">Continue <span aria-hidden="true">✦</span></button>
+    </form>
+    <div class="hint">A small name check, then your surprise begins.</div>
+    <div class="error" id="error" role="status" aria-live="polite">That name doesn't seem to match. Please check the spelling and try again. ✨</div>
+  </section>
+
+  <section id="giftScreen" class="hidden">
+    <div class="eyebrow">A message for you, Joviah</div>
+    <h1>So glad you're<br><span class="gold">here, Joviah.</span></h1>
+    <p class="lead">Take a little moment. This one is made especially for you.</p>
+    <div class="scene" aria-hidden="true"><div class="gift"><div class="box"></div><div class="lid"></div></div></div>
+    <button id="openGift">Open your New Year surprise ✨</button>
+  </section>
+
+  <section id="finalScreen" class="hidden">
+    <div class="eyebrow">A new chapter begins</div>
+    <div class="year">2027</div>
+    <h1 class="gold">Happy New Year,<br>Joviah!</h1>
+    <p class="message">As we welcome a brand-new year, I just want you to know that I'm grateful to have you as a friend. Thank you for the good moments, the conversations, the laughter and the kindness you've shared. I hope this year brings you peace, genuine happiness, good health and success in everything you do. May new opportunities find you, may your hard work pay off, and may you have countless reasons to smile. Keep being your wonderful self. Wishing you a beautiful year ahead, Joviah!</p>
+    <div class="signature">With warm wishes,<br>Mukiza</div>
+    <p class="small">May 2027 be kind to you. ✨</p>
+  </section>
+</main>
+<div class="footer">A NEW YEAR • A FRESH BEGINNING • 2027</div>
+<script>
+(() => {
+  // This version is configured for Joviah. Other recipients can be added later.
+  const allowedName = "Joviah";
+  const form = document.getElementById("nameForm");
+  const input = document.getElementById("visitorName");
+  const error = document.getElementById("error");
+  const welcome = document.getElementById("welcome");
+  const giftScreen = document.getElementById("giftScreen");
+  const finalScreen = document.getElementById("finalScreen");
+
+  form.addEventListener("submit", (event) => {
+    event.preventDefault();
+    const entered = input.value.trim().replace(/\s+/g, " ");
+    if (entered.localeCompare(allowedName, undefined, {sensitivity:"accent"}) === 0) {
+      error.style.display = "none";
+      welcome.classList.add("hidden");
+      giftScreen.classList.remove("hidden");
+    } else {
+      error.style.display = "block";
+      input.focus();
+      input.select();
+    }
+  });
+
+  document.getElementById("openGift").addEventListener("click", () => {
+    giftScreen.classList.add("hidden");
+    finalScreen.classList.remove("hidden");
+    launchFireworks();
+  });
+
+  // Lightweight canvas stars and fireworks; no external libraries or services.
+  const canvas = document.getElementById("sky"), ctx = canvas.getContext("2d");
+  let w=0,h=0,dpr=1, stars=[], sparks=[], active=false;
+  function resize(){
+    dpr=Math.min(window.devicePixelRatio||1,2); w=innerWidth; h=innerHeight;
+    canvas.width=w*dpr; canvas.height=h*dpr; canvas.style.width=w+"px"; canvas.style.height=h+"px";
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+    stars=Array.from({length:Math.min(110,Math.floor(w*h/8500))},()=>({x:Math.random()*w,y:Math.random()*h,r:Math.random()*1.4+.25,p:Math.random()*6.28,s:Math.random()*.018+.006}));
+  }
+  function frame(){
+    ctx.clearRect(0,0,w,h);
+    for(const s of stars){s.p+=s.s;ctx.globalAlpha=.25+(Math.sin(s.p)+1)*.3;ctx.fillStyle="#fff1c5";ctx.beginPath();ctx.arc(s.x,s.y,s.r,0,Math.PI*2);ctx.fill()}
+    ctx.globalAlpha=1;
+    sparks=sparks.filter(p=>p.life>0);
+    for(const p of sparks){p.x+=p.vx;p.y+=p.vy;p.vy+=.025;p.vx*=.992;p.life--;ctx.globalAlpha=Math.max(0,p.life/p.max);ctx.fillStyle=p.color;ctx.beginPath();ctx.arc(p.x,p.y,p.size,0,Math.PI*2);ctx.fill()}
+    ctx.globalAlpha=1; requestAnimationFrame(frame);
+  }
+  function burst(x,y){
+    const colors=["#ffe9a6","#f4c65e","#ffffff","#d9c8ff","#ffb9d0"];
+    for(let i=0;i<65;i++){const a=Math.random()*Math.PI*2, speed=1.1+Math.random()*4.2, life=45+Math.random()*35;sparks.push({x,y,vx:Math.cos(a)*speed,vy:Math.sin(a)*speed,life,max:life,color:colors[Math.floor(Math.random()*colors.length)],size:1+Math.random()*2.2})}
+  }
+  function launchFireworks(){
+    if(active)return; active=true;
+    let count=0; const timer=setInterval(()=>{burst(w*(.18+Math.random()*.64),h*(.15+Math.random()*.48));if(++count>=13)clearInterval(timer)},420);
+  }
+  resize(); addEventListener("resize",resize); frame();
+})();
+</script>
+</body>
+</html>
