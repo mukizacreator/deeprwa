@@ -3,83 +3,105 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#080b20">
-<title>A Little New Year Surprise</title>
+<meta name="theme-color" content="#08091e">
+<title>A New Year Surprise for Joviah</title>
 <style>
-:root{--gold:#f7d98a;--gold2:#fff0bd;--ink:#080b20;--muted:#b9bfd9}
+:root{--gold:#ffe7a0;--pink:#ff9bc9;--blue:#8bdcff;--ink:#08091e}
 *{box-sizing:border-box}
 html,body{margin:0;min-height:100%;font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;color:#fff;background:var(--ink)}
-body{min-height:100svh;overflow-x:hidden;background:radial-gradient(ellipse at 50% 115%,#26316b 0%,#11183d 38%,#080b20 75%);display:grid;place-items:center;padding:22px}
+body{min-height:100svh;overflow-x:hidden;background:radial-gradient(ellipse at 50% 110%,#35316f 0%,#171b48 38%,#08091e 78%);display:grid;place-items:center;padding:20px}
 #sky{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
-.glow{position:fixed;width:42vw;height:42vw;max-width:520px;max-height:520px;border-radius:50%;filter:blur(90px);opacity:.16;pointer-events:none;background:#9d7cff;top:-20vw;right:-12vw}
-.shell{position:relative;z-index:1;width:min(100%,720px);text-align:center;padding:clamp(22px,5vw,52px);border:1px solid #ffffff20;border-radius:30px;background:linear-gradient(145deg,#ffffff12,#ffffff05);box-shadow:0 28px 100px #0008,inset 0 1px #ffffff20;backdrop-filter:blur(18px);overflow:hidden}
-.eyebrow{font-size:.72rem;letter-spacing:.28em;text-transform:uppercase;color:var(--gold);font-weight:700}
-h1{font-size:clamp(2.4rem,8vw,5rem);line-height:.98;letter-spacing:-.055em;margin:18px 0 14px;text-wrap:balance}
-.gold{background:linear-gradient(110deg,#fff4c9,#e9bd61 40%,#fff0ba 65%,#c99539);background-clip:text;color:transparent;text-shadow:0 10px 38px #e7bd6030}
-.lead{max-width:520px;margin:0 auto;color:var(--muted);font-size:clamp(.98rem,2.5vw,1.12rem);line-height:1.7}
+.aurora{position:fixed;inset:-35%;pointer-events:none;z-index:0;opacity:.32;filter:blur(55px);background:conic-gradient(from 0deg at 50% 50%,transparent,#542f9b55,#176f9a44,transparent,#a34c8655,transparent);animation:aurora 24s linear infinite}
+@keyframes aurora{to{transform:rotate(360deg)}}
+.shell{position:relative;z-index:2;width:min(100%,760px);text-align:center;padding:clamp(22px,5vw,52px);border:1px solid #ffffff25;border-radius:30px;background:linear-gradient(145deg,#ffffff16,#ffffff07);box-shadow:0 28px 100px #0009,inset 0 1px #ffffff25;backdrop-filter:blur(18px);overflow:hidden}
+.shell:before{content:"";position:absolute;inset:-2px;pointer-events:none;background:linear-gradient(115deg,transparent 20%,#ffffff0b 48%,transparent 70%);transform:translateX(-100%);animation:shine 8s ease-in-out infinite}
+@keyframes shine{0%,45%{transform:translateX(-100%)}75%,100%{transform:translateX(100%)}}
+.eyebrow{font-size:.72rem;letter-spacing:.28em;text-transform:uppercase;color:var(--gold);font-weight:800}
+h1{font-size:clamp(2.4rem,8vw,5.2rem);line-height:.98;letter-spacing:-.06em;margin:18px 0 14px;text-wrap:balance}
+.gold{background:linear-gradient(110deg,#fff9df,#f0c45f 35%,#fff0b7 58%,#c58bff 78%,#ffb5d4);background-size:220% auto;background-clip:text;color:transparent;animation:goldFlow 5s linear infinite;filter:drop-shadow(0 10px 25px #f5c75c35)}
+@keyframes goldFlow{to{background-position:220% center}}
+.lead{max-width:540px;margin:0 auto;color:#c3c9e4;font-size:clamp(.98rem,2.5vw,1.12rem);line-height:1.7}
 .field{display:flex;gap:10px;max-width:460px;margin:30px auto 0}
-input{min-width:0;flex:1;padding:16px 18px;border-radius:15px;border:1px solid #ffffff35;background:#080d25b8;color:#fff;font:inherit;outline:none;box-shadow:inset 0 2px 12px #0004}
-input:focus{border-color:var(--gold);box-shadow:0 0 0 3px #f7d98a20}
-button{border:0;border-radius:15px;padding:15px 21px;font:700 .95rem inherit;color:#20180a;background:linear-gradient(135deg,#fff0bd,#d5a94f);cursor:pointer;box-shadow:0 8px 28px #d6a84b35;transition:transform .2s,filter .2s}
-button:hover{transform:translateY(-2px);filter:brightness(1.08)}
-button:active{transform:translateY(1px)}
+input{min-width:0;flex:1;padding:16px 18px;border-radius:15px;border:1px solid #ffffff40;background:#080d25d9;color:#fff;font:inherit;outline:none;box-shadow:inset 0 2px 12px #0005}
+input:focus{border-color:var(--gold);box-shadow:0 0 0 3px #f7d98a25}
+button{border:0;border-radius:15px;padding:15px 21px;font:700 .95rem inherit;color:#20180a;background:linear-gradient(135deg,#fff3c9,#d6a344);cursor:pointer;box-shadow:0 8px 28px #d6a84b45;transition:transform .2s,filter .2s}
+button:hover{transform:translateY(-3px) scale(1.025);filter:brightness(1.1)}
+button:active{transform:translateY(1px) scale(.98)}
 .hint{margin-top:13px;color:#929bbd;font-size:.78rem}
-.error{display:none;max-width:460px;margin:18px auto 0;padding:13px 16px;border:1px solid #ffb6c355;border-radius:14px;background:linear-gradient(120deg,#6b254b88,#29234fbb);box-shadow:0 12px 35px #0005;animation:pop .38s cubic-bezier(.2,1.5,.5,1);color:#ffe4ed}
-@keyframes pop{from{opacity:0;transform:perspective(500px) rotateX(-18deg) translateY(12px) scale(.88)}to{opacity:1;transform:none}}
+.error{display:none;max-width:460px;margin:18px auto 0;padding:13px 16px;border:1px solid #ffb6c366;border-radius:14px;background:linear-gradient(120deg,#6b254bcc,#29234fee);box-shadow:0 12px 35px #0006;animation:pop .42s cubic-bezier(.2,1.5,.5,1);color:#ffe4ed}
+@keyframes pop{from{opacity:0;transform:perspective(600px) rotateX(-22deg) translateY(15px) scale(.82)}to{opacity:1;transform:none}}
 .hidden{display:none!important}
-.scene{perspective:1000px;margin:28px auto 4px;min-height:155px;display:grid;place-items:center}
-.gift{width:130px;height:130px;position:relative;transform-style:preserve-3d;animation:float 4s ease-in-out infinite;filter:drop-shadow(0 20px 30px #0008)}
-.gift .box{position:absolute;left:15px;bottom:4px;width:100px;height:78px;border-radius:8px;background:linear-gradient(135deg,#e7c16c,#8b5b24);transform:rotateX(-12deg) rotateY(-18deg);box-shadow:inset 8px 0 12px #fff3}
-.gift .lid{position:absolute;left:8px;top:24px;width:114px;height:27px;border-radius:7px;background:linear-gradient(120deg,#ffe9a3,#bd8735);transform:rotateX(-12deg) rotateY(-18deg);z-index:2}
-.gift:before,.gift:after{content:"";position:absolute;z-index:3;background:linear-gradient(90deg,#fff0b5,#c18b39);box-shadow:0 0 15px #f7d98a55}
-.gift:before{width:17px;height:105px;left:56px;top:22px;transform:rotateY(-18deg)}
-.gift:after{height:16px;width:110px;left:10px;top:49px;transform:rotateY(-18deg)}
-@keyframes float{0%,100%{transform:translateY(0) rotateY(-8deg)}50%{transform:translateY(-13px) rotateY(10deg)}}
-.message{max-width:570px;margin:20px auto 0;font-size:clamp(1.02rem,2.8vw,1.2rem);line-height:1.85;color:#e8e9f5}
-.signature{margin-top:25px;color:var(--gold);font-family:Georgia,serif;font-style:italic;font-size:1.25rem}
-.year{font-size:clamp(4rem,18vw,9rem);line-height:1;font-weight:900;letter-spacing:-.08em;margin:8px 0;background:linear-gradient(#fff7d9,#e5b953 55%,#a66e25);background-clip:text;color:transparent;text-shadow:0 12px 50px #f2ca6a30}
-.small{color:#aeb6d5;font-size:.8rem;margin-top:22px}
-.footer{position:relative;z-index:1;text-align:center;color:#7781a8;font-size:.72rem;margin-top:16px;letter-spacing:.08em}
-@media(max-width:560px){body{padding:14px}.shell{border-radius:24px;padding:28px 19px}.field{flex-direction:column}button{width:100%}.scene{min-height:140px}}
+.name-stage{perspective:900px;margin:18px auto 10px;min-height:110px;display:grid;place-items:center}
+.name3d{font-size:clamp(3rem,12vw,7rem);font-weight:1000;letter-spacing:-.075em;line-height:1.05;position:relative;display:inline-block;color:#fff0b9;text-shadow:1px 1px 0 #c38b3e,2px 2px 0 #b67a32,3px 3px 0 #9d6429,4px 4px 0 #814d24,5px 5px 0 #60361e,0 0 24px #ffd76eaa,0 0 60px #b98cff88;transform-style:preserve-3d;animation:nameDance 5.5s ease-in-out infinite, nameGlow 2.5s ease-in-out infinite alternate}
+@keyframes nameDance{0%,100%{transform:rotateX(9deg) rotateY(-15deg) translateY(0) rotateZ(-2deg)}25%{transform:rotateX(-7deg) rotateY(17deg) translateY(-12px) rotateZ(2deg)}50%{transform:rotateX(12deg) rotateY(5deg) translateY(4px) rotateZ(-1deg)}75%{transform:rotateX(-9deg) rotateY(-18deg) translateY(-8px) rotateZ(2deg)}}
+@keyframes nameGlow{to{filter:drop-shadow(0 0 22px #ffce6c) drop-shadow(0 0 38px #ad83ff)}}
+.name3d:after{content:"JOVIAH";position:absolute;left:0;top:0;z-index:-1;color:#7a3b9e;transform:translate3d(0,9px,-12px);filter:blur(1px);opacity:.8}
+.scene{perspective:1000px;margin:22px auto 20px;min-height:155px;display:grid;place-items:center}
+.gift{width:138px;height:138px;position:relative;transform-style:preserve-3d;animation:giftFloat 3.5s ease-in-out infinite;filter:drop-shadow(0 20px 30px #0009)}
+.gift .box{position:absolute;left:19px;bottom:4px;width:100px;height:78px;border-radius:8px;background:linear-gradient(135deg,#f4d17d,#8b4eae);transform:rotateX(-12deg) rotateY(-18deg);box-shadow:inset 8px 0 12px #fff4}
+.gift .lid{position:absolute;left:10px;top:25px;width:118px;height:28px;border-radius:7px;background:linear-gradient(120deg,#fff0b8,#ba7bdf);transform:rotateX(-12deg) rotateY(-18deg);z-index:2}
+.gift:before,.gift:after{content:"";position:absolute;z-index:3;background:linear-gradient(90deg,#fff2c2,#d38af0);box-shadow:0 0 18px #f7d98a88}
+.gift:before{width:17px;height:108px;left:60px;top:22px;transform:rotateY(-18deg)}
+.gift:after{height:16px;width:114px;left:12px;top:51px;transform:rotateY(-18deg)}
+@keyframes giftFloat{0%,100%{transform:translateY(0) rotateY(-12deg) rotateX(5deg)}50%{transform:translateY(-18px) rotateY(18deg) rotateX(-7deg)}}
+.message{max-width:590px;margin:20px auto 0;font-size:clamp(1.02rem,2.8vw,1.2rem);line-height:1.85;color:#f0efff}
+.signature{margin-top:25px;color:var(--gold);font-family:Georgia,serif;font-style:italic;font-size:1.3rem}
+.year-wrap{perspective:800px;margin:6px 0 14px}
+.year{font-size:clamp(5rem,22vw,11rem);line-height:.95;font-weight:1000;letter-spacing:-.1em;display:inline-block;background:linear-gradient(180deg,#fffbe4 0%,#ffd46c 35%,#e68bff 68%,#75d8ff 100%);background-size:100% 240%;background-clip:text;color:transparent;filter:drop-shadow(0 8px 0 #7c4c8a) drop-shadow(0 0 28px #f7c75f88);animation:yearMove 3.2s ease-in-out infinite,yearColor 5s linear infinite}
+@keyframes yearMove{0%,100%{transform:rotateY(-17deg) rotateX(7deg) translateY(0) scale(1)}50%{transform:rotateY(17deg) rotateX(-8deg) translateY(-13px) scale(1.06)}}
+@keyframes yearColor{to{background-position:0 100%}}
+.photo-orbit{position:fixed;z-index:4;left:0;top:0;width:clamp(105px,17vw,178px);aspect-ratio:1;border-radius:50%;padding:5px;background:conic-gradient(#ffe58b,#ff8ec8,#8be7ff,#b58aff,#ffe58b);box-shadow:0 0 22px #f8d87999,0 0 55px #b68cff66;pointer-events:auto;touch-action:none;cursor:grab;will-change:transform}
+.photo-orbit:active{cursor:grabbing}
+.photo-orbit img{width:100%;height:100%;display:block;object-fit:cover;border-radius:50%;border:3px solid #10112c;background:#242447}
+.photo-orbit:after{content:"✦";position:absolute;right:1px;top:2px;color:#fff4b4;text-shadow:0 0 12px #ffd46c;font-size:1.5rem;animation:twinkle 1.5s ease-in-out infinite alternate}
+@keyframes twinkle{to{transform:rotate(40deg) scale(1.35);opacity:.5}}
+.photo-note{font-size:.72rem;color:#aeb6d5;margin-top:10px}
+.controls{position:fixed;z-index:8;right:14px;top:14px;display:flex;gap:8px}
+.controls button{font-size:.75rem;padding:10px 12px;border-radius:12px;background:#171b3ddd;color:#fff;border:1px solid #ffffff35;backdrop-filter:blur(12px)}
+.small{color:#b7bfdc;font-size:.82rem;margin-top:22px}
+.footer{position:relative;z-index:2;text-align:center;color:#858eb6;font-size:.7rem;margin-top:15px;letter-spacing:.1em}
+@media(max-width:560px){body{padding:12px}.shell{border-radius:24px;padding:27px 18px}.field{flex-direction:column}button{width:100%}.scene{min-height:135px}.controls{top:8px;right:8px}.controls button{padding:8px 9px}.photo-orbit{width:105px}}
+body.motion-paused *,body.motion-paused *:before,body.motion-paused *:after{animation-play-state:paused!important}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important}}
 </style>
 </head>
 <body>
-<canvas id="sky" aria-hidden="true"></canvas><div class="glow"></div>
+<canvas id="sky" aria-hidden="true"></canvas><div class="aurora"></div>
+<div class="controls hidden" id="controls"><button id="soundToggle" type="button">♫ Sound: Off</button><button id="motionToggle" type="button">Ⅱ Pause motion</button></div>
 <main class="shell">
   <section id="welcome">
     <div class="eyebrow">A little something, just for you</div>
     <h1>Before the year<br><span class="gold">turns a page...</span></h1>
-    <p class="lead">There is a little New Year surprise waiting here. Enter your name to unlock it.</p>
+    <p class="lead">A little sparkle, a little surprise, and a whole lot of good wishes are waiting for you. Enter your name to unlock it.</p>
     <form class="field" id="nameForm">
       <input id="visitorName" type="text" placeholder="Enter your name" autocomplete="given-name" aria-label="Your name" required>
-      <button type="submit">Continue <span aria-hidden="true">✦</span></button>
+      <button type="submit">Continue ✦</button>
     </form>
-    <div class="hint">A small name check, then your surprise begins.</div>
-    <div class="error" id="error" role="status" aria-live="polite">That name doesn't seem to match. Please check the spelling and try again. ✨</div>
+    <div class="hint">One little name check, then the magic begins.</div>
+    <div class="error" id="error" role="status" aria-live="polite">Hmm, that name doesn't seem quite right. Please check the spelling and try again. ✨</div>
   </section>
-
   <section id="giftScreen" class="hidden">
-    <div class="eyebrow">A message for you, Joviah</div>
-    <h1>So glad you're<br><span class="gold">here, Joviah.</span></h1>
-    <p class="lead">Take a little moment. This one is made especially for you.</p>
+    <div class="eyebrow">A little surprise, made for you</div>
+    <div class="name-stage"><div class="name3d">JOVIAH</div></div>
+    <p class="lead">This moment is yours. Ready to unwrap a little happiness?</p>
     <div class="scene" aria-hidden="true"><div class="gift"><div class="box"></div><div class="lid"></div></div></div>
-    <button id="openGift">Open your New Year surprise ✨</button>
+    <button id="openGift" type="button">Open your New Year surprise ✨</button>
   </section>
-
   <section id="finalScreen" class="hidden">
-    <div class="eyebrow">A new chapter begins</div>
-    <div class="year">2027</div>
-    <h1 class="gold">Happy New Year,<br>Joviah!</h1>
-    <p class="message">As we welcome a brand-new year, I just want you to know that I'm grateful to have you as a friend. Thank you for the good moments, the conversations, the laughter and the kindness you've shared. I hope this year brings you peace, genuine happiness, good health and success in everything you do. May new opportunities find you, may your hard work pay off, and may you have countless reasons to smile. Keep being your wonderful self. Wishing you a beautiful year ahead, Joviah!</p>
+    <div class="eyebrow">A new chapter begins • made just for you</div>
+    <div class="year-wrap"><div class="year">2027</div></div>
+    <div class="name-stage"><div class="name3d">JOVIAH</div></div>
+    <h1 class="gold">Happy New Year!</h1>
+    <p class="message">As we welcome a brand-new year, I just want you to know that I'm genuinely grateful to have you as a friend. Thank you for the good moments, the conversations, the laughter and the kindness you've shared. I hope 2027 brings you peace when life gets busy, happiness in the little things, success in the things you work hard for, and beautiful opportunities you never expected. May you keep growing, smiling, shining and becoming everything you dream of. Whatever this new year brings, I hope it brings you many reasons to feel proud and happy. You deserve a lovely year ahead, Joviah!</p>
     <div class="signature">With warm wishes,<br>Mukiza</div>
-    <p class="small">May 2027 be kind to you. ✨</p>
+    <p class="small">May your 2027 sparkle from beginning to end. ✨</p>
+    <p class="photo-note">Your little photo star is floating around — you can drag it too. ✨</p>
   </section>
 </main>
 <div class="footer">A NEW YEAR • A FRESH BEGINNING • 2027</div>
+<div class="photo-orbit hidden" id="photoOrbit" aria-label="Joviah's floating photo. Drag to move it."><img src="Joviah.jpeg" alt="Joviah"></div>
 <script>
 (() => {
-  // This version is configured for Joviah. Other recipients can be added later.
   const allowedName = "Joviah";
   const form = document.getElementById("nameForm");
   const input = document.getElementById("visitorName");
@@ -87,53 +109,100 @@ button:active{transform:translateY(1px)}
   const welcome = document.getElementById("welcome");
   const giftScreen = document.getElementById("giftScreen");
   const finalScreen = document.getElementById("finalScreen");
+  const controls = document.getElementById("controls");
+  const photo = document.getElementById("photoOrbit");
+  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let paused = reduceMotion, soundOn = false, audioCtx = null, soundTimer = null;
 
-  form.addEventListener("submit", (event) => {
-    event.preventDefault();
-    const entered = input.value.trim().replace(/\s+/g, " ");
-    if (entered.localeCompare(allowedName, undefined, {sensitivity:"accent"}) === 0) {
-      error.style.display = "none";
-      welcome.classList.add("hidden");
-      giftScreen.classList.remove("hidden");
-    } else {
-      error.style.display = "block";
-      input.focus();
-      input.select();
-    }
+  form.addEventListener("submit", e => {
+    e.preventDefault();
+    const entered = input.value.trim().replace(/\s+/g," ");
+    if (entered.localeCompare(allowedName,undefined,{sensitivity:"accent"}) === 0) {
+      error.style.display="none"; welcome.classList.add("hidden"); giftScreen.classList.remove("hidden");
+      controls.classList.remove("hidden");
+      burst(innerWidth*.5,innerHeight*.38,95);
+    } else { error.style.display="block"; input.focus(); input.select(); }
   });
 
   document.getElementById("openGift").addEventListener("click", () => {
-    giftScreen.classList.add("hidden");
-    finalScreen.classList.remove("hidden");
-    launchFireworks();
+    giftScreen.classList.add("hidden"); finalScreen.classList.remove("hidden");
+    photo.classList.remove("hidden"); startFireworks();
+    if(!paused) startPhotoMotion();
   });
 
-  // Lightweight canvas stars and fireworks; no external libraries or services.
-  const canvas = document.getElementById("sky"), ctx = canvas.getContext("2d");
-  let w=0,h=0,dpr=1, stars=[], sparks=[], active=false;
+  // Fireworks run continuously after the surprise is opened.
+  const canvas=document.getElementById("sky"),ctx=canvas.getContext("2d");
+  let w=0,h=0,dpr=1,stars=[],sparks=[],rockets=[],lastLaunch=0,lastFrame=0;
   function resize(){
-    dpr=Math.min(window.devicePixelRatio||1,2); w=innerWidth; h=innerHeight;
-    canvas.width=w*dpr; canvas.height=h*dpr; canvas.style.width=w+"px"; canvas.style.height=h+"px";
-    ctx.setTransform(dpr,0,0,dpr,0,0);
-    stars=Array.from({length:Math.min(110,Math.floor(w*h/8500))},()=>({x:Math.random()*w,y:Math.random()*h,r:Math.random()*1.4+.25,p:Math.random()*6.28,s:Math.random()*.018+.006}));
+    dpr=Math.min(devicePixelRatio||1,1.7);w=innerWidth;h=innerHeight;
+    canvas.width=w*dpr;canvas.height=h*dpr;canvas.style.width=w+"px";canvas.style.height=h+"px";ctx.setTransform(dpr,0,0,dpr,0,0);
+    stars=Array.from({length:Math.min(125,Math.floor(w*h/6800))},()=>({x:Math.random()*w,y:Math.random()*h,r:Math.random()*1.5+.25,p:Math.random()*6.28,s:Math.random()*.018+.005}));
   }
-  function frame(){
+  const colors=["#ffe9a6","#f4c65e","#ffffff","#d9c8ff","#ffb9d0","#8be7ff","#ff8b7d"];
+  function burst(x,y,amount=68){
+    for(let i=0;i<amount;i++){const a=Math.random()*Math.PI*2,sp=1+Math.random()*4.5,life=48+Math.random()*45;sparks.push({x,y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,life,max:life,color:colors[(Math.random()*colors.length)|0],size:1+Math.random()*2.1,drag:.985})}
+  }
+  function launch(){
+    const x=w*(.1+Math.random()*.8),y=h*(.12+Math.random()*.42);
+    rockets.push({x,y:h+8,tx:x,ty:y,vy:-(5+Math.random()*3.5),color:colors[(Math.random()*colors.length)|0],trail:[]});
+  }
+  function frame(t){
+    const dt=Math.min(32,t-(lastFrame||t));lastFrame=t;
     ctx.clearRect(0,0,w,h);
-    for(const s of stars){s.p+=s.s;ctx.globalAlpha=.25+(Math.sin(s.p)+1)*.3;ctx.fillStyle="#fff1c5";ctx.beginPath();ctx.arc(s.x,s.y,s.r,0,Math.PI*2);ctx.fill()}
+    for(const s of stars){s.p+=s.s*dt/16;ctx.globalAlpha=.2+(Math.sin(s.p)+1)*.3;ctx.fillStyle="#fff1c5";ctx.beginPath();ctx.arc(s.x,s.y,s.r,0,Math.PI*2);ctx.fill()}
     ctx.globalAlpha=1;
+    if(!paused && finalScreen.classList.contains("hidden")===false && t-lastLaunch>=(innerWidth<600?880:620)){launch();lastLaunch=t}
+    if(!paused){
+      rockets=rockets.filter(r=>r.y>r.ty);
+      for(const r of rockets){r.y+=r.vy*dt/16;r.trail.push({x:r.x,y:r.y});if(r.trail.length>7)r.trail.shift();ctx.strokeStyle=r.color;ctx.lineWidth=2;ctx.beginPath();r.trail.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.stroke();if(r.y<=r.ty){burst(r.x,r.y,75);r.y=-999}}
+    }
     sparks=sparks.filter(p=>p.life>0);
-    for(const p of sparks){p.x+=p.vx;p.y+=p.vy;p.vy+=.025;p.vx*=.992;p.life--;ctx.globalAlpha=Math.max(0,p.life/p.max);ctx.fillStyle=p.color;ctx.beginPath();ctx.arc(p.x,p.y,p.size,0,Math.PI*2);ctx.fill()}
-    ctx.globalAlpha=1; requestAnimationFrame(frame);
+    for(const p of sparks){p.x+=p.vx*dt/16;p.y+=p.vy*dt/16;p.vy+=.035*dt/16;p.vx*=p.drag;p.life-=dt/16;ctx.globalAlpha=Math.max(0,p.life/p.max);ctx.fillStyle=p.color;ctx.shadowBlur=8;ctx.shadowColor=p.color;ctx.beginPath();ctx.arc(p.x,p.y,p.size,0,Math.PI*2);ctx.fill()}
+    ctx.shadowBlur=0;ctx.globalAlpha=1;requestAnimationFrame(frame);
   }
-  function burst(x,y){
-    const colors=["#ffe9a6","#f4c65e","#ffffff","#d9c8ff","#ffb9d0"];
-    for(let i=0;i<65;i++){const a=Math.random()*Math.PI*2, speed=1.1+Math.random()*4.2, life=45+Math.random()*35;sparks.push({x,y,vx:Math.cos(a)*speed,vy:Math.sin(a)*speed,life,max:life,color:colors[Math.floor(Math.random()*colors.length)],size:1+Math.random()*2.2})}
+  function startFireworks(){burst(w*.25,h*.3,100);burst(w*.72,h*.24,100);lastLaunch=0}
+  resize();addEventListener("resize",resize);requestAnimationFrame(frame);
+
+  // Floating photo: autonomous smooth travel, edge bouncing, and mouse/touch dragging.
+  let px=innerWidth*.5,py=innerHeight*.25,vx=1.35,vy=1.05,photoRAF=0,drag=false,dx=0,dy=0,lastMove=0;
+  function startPhotoMotion(){if(photoRAF||paused)return;function move(now){
+    if(!drag&&!paused){const size=photo.getBoundingClientRect().width;px+=vx;py+=vy;
+      if(px<4||px+size>innerWidth-4){vx*=-1;px=Math.max(4,Math.min(innerWidth-size-4,px))}
+      if(py<4||py+size>innerHeight-4){vy*=-1;py=Math.max(4,Math.min(innerHeight-size-4,py))}
+      if(now-lastMove>2200){if(Math.random()<.22)vx+=(Math.random()-.5)*.5;if(Math.random()<.22)vy+=(Math.random()-.5)*.5;vx=Math.max(-2.2,Math.min(2.2,vx));vy=Math.max(-2.2,Math.min(2.2,vy));lastMove=now}
+    }
+    photo.style.transform=`translate3d(${px}px,${py}px,0) rotate(${Math.sin(now/700)*9}deg)`;
+    photoRAF=requestAnimationFrame(move);
+  }photoRAF=requestAnimationFrame(move)}
+  photo.addEventListener("pointerdown",e=>{drag=true;photo.setPointerCapture(e.pointerId);const r=photo.getBoundingClientRect();dx=e.clientX-r.left;dy=e.clientY-r.top;});
+  photo.addEventListener("pointermove",e=>{if(!drag)return;px=e.clientX-dx;py=e.clientY-dy;photo.style.transform=`translate3d(${px}px,${py}px,0)`});
+  const release=()=>{if(drag){drag=false;vx+=(Math.random()-.5)*1.4;vy+=(Math.random()-.5)*1.4}};
+  photo.addEventListener("pointerup",release);photo.addEventListener("pointercancel",release);
+
+  // Optional synthesized firework crackle: no audio file or external library required.
+  function popSound(){
+    if(!soundOn)return;
+    try{
+      audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();
+      if(audioCtx.state==="suspended")audioCtx.resume();
+      const duration=.16+Math.random()*.22,n=Math.floor(audioCtx.sampleRate*duration);
+      const buffer=audioCtx.createBuffer(1,n,audioCtx.sampleRate),data=buffer.getChannelData(0);
+      for(let i=0;i<n;i++){const fade=1-i/n;data[i]=(Math.random()*2-1)*fade*fade}
+      const src=audioCtx.createBufferSource(),gain=audioCtx.createGain(),filter=audioCtx.createBiquadFilter();
+      filter.type="lowpass";filter.frequency.value=900+Math.random()*1800;gain.gain.value=.055;
+      src.buffer=buffer;src.connect(filter);filter.connect(gain);gain.connect(audioCtx.destination);src.start();
+    }catch(_){}
   }
-  function launchFireworks(){
-    if(active)return; active=true;
-    let count=0; const timer=setInterval(()=>{burst(w*(.18+Math.random()*.64),h*(.15+Math.random()*.48));if(++count>=13)clearInterval(timer)},420);
-  }
-  resize(); addEventListener("resize",resize); frame();
+  const soundButton=document.getElementById("soundToggle");
+  soundButton.addEventListener("click",()=>{
+    soundOn=!soundOn;soundButton.textContent=soundOn?"♫ Sound: On":"♫ Sound: Off";
+    if(soundOn){popSound();soundTimer=setInterval(popSound,850)}else{clearInterval(soundTimer);soundTimer=null}
+  });
+  document.getElementById("motionToggle").addEventListener("click",e=>{
+    paused=!paused;document.body.classList.toggle("motion-paused",paused);e.currentTarget.textContent=paused?"▶ Resume motion":"Ⅱ Pause motion";
+    if(!paused&& !finalScreen.classList.contains("hidden"))startPhotoMotion();
+    if(paused){cancelAnimationFrame(photoRAF);photoRAF=0}
+  });
 })();
 </script>
 </body>
