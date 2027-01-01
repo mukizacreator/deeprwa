@@ -1697,6 +1697,7 @@ accountDropdown.addEventListener('click', (e) => {
   if (act === 'profile') openProfileModal();
   else if (act === 'settings') openSettingsModal('account');
   else if (act === 'getapp') openGetAppModal();
+  else if (act === 'admin') location.assign('/admin/');
   else if (act === 'logout') confirmLogout();
 });
 
