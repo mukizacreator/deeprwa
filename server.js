@@ -4,7 +4,6 @@ const express = require('express');
 const cors = require('cors');
 const rateLimit = require('express-rate-limit');
 const path = require('path');
-const fs = require('fs');
 const crypto = require('crypto');
 const jwt = require('jsonwebtoken');
 const { createClient } = require('@supabase/supabase-js');
@@ -41,9 +40,7 @@ const SMTP_USER = process.env.SMTP_USER || '';
 const SMTP_PASS = process.env.SMTP_PASS || '';
 const FROM_EMAIL = process.env.EMAIL_FROM || 'noreply.deeprwa@gmail.com';
 const FROM_NAME = 'DeepRWA';
-const LOGO_CID = 'deeprwa-logo@deeprwa.kozow.com';
-const LOGO_URL = `cid:${LOGO_CID}`;
-const LOGO_PATH = path.join(__dirname, 'email-logo.png');
+const LOGO_URL = 'https://raw.githubusercontent.com/mukizacreator/deeprwa/main/email-logo.png?v=20270102-email-logo';
 
 let smtpTransport = null;
 if (SMTP_HOST && SMTP_USER && SMTP_PASS) {
@@ -104,13 +101,7 @@ async function sendEmailRaw(to, subject, html) {
     from: `"${FROM_NAME}" <${FROM_EMAIL}>`,
     to,
     subject,
-    html,
-    attachments: [{
-      content: fs.readFileSync(LOGO_PATH),
-      contentType: 'image/png',
-      cid: LOGO_CID,
-      contentDisposition: 'inline'
-    }]
+    html
   });
 }
 
