@@ -1,0 +1,431 @@
+{
+  "recipients": {
+    "ornella": {
+      "name": "Ornella",
+      "photo": "ornella.jpeg",
+      "theme": "ornella",
+      "chooseLanguage": true,
+      "accent": "#8de9e5",
+      "accent2": "#a58aff",
+      "glow": "#4ee9dc",
+      "intro": "AURORA OF POSSIBILITIES",
+      "title": "A beautiful new year is waiting.",
+      "lead": "Follow the light into a world of colour, calm and beautiful possibilities.",
+      "opening": "Awaken the crystal light ✧",
+      "sound": "crystal",
+      "en": {
+        "greeting": "A Beautiful New Year, Ornella!",
+        "message": "As 2027 unfolds, I hope it brings you the kind of happiness that stays, the peace that makes every day lighter, and opportunities that help you grow into everything you hope to become. May the little moments turn into lovely memories, may your efforts open meaningful doors, and may you always find a reason to smile even on ordinary days. Keep your confidence, keep your beautiful spirit, and never underestimate how much good can still come your way. I wish you a year that feels bright, gentle and full of possibility.",
+        "closing": "May your year be filled with light, happiness and beautiful surprises."
+      },
+      "rw": {
+        "greeting": "Umwaka Mushya Muhire, Ornella!",
+        "message": "Mu ntangiriro z'uyu mwaka wa 2027, nkwifurije ibyishimo birambye, amahoro atuma iminsi yawe irushaho kuba myiza, n'amahirwe azagufasha gutera imbere no kugera ku byo wifuza. Utuntu duto two mu buzima tuzavemo urwibutso rwiza, imihate yawe igukingurire imiryango y'ibyiza, kandi uhore ubona impamvu yo kumwenyura no mu minsi isanzwe. Komeza kwigirira icyizere no kurangwa n'umutima mwiza. Nkwifurije umwaka mwiza, urangwa n'ibyishimo n'amahirwe menshi.",
+        "closing": "Uyu mwaka uzakubere uw'umucyo, ibyishimo n'ibitangaza byiza."
+      }
+    },
+    "uwizeye": {
+      "name": "Uwizeye",
+      "photo": "uwizeye.jpeg",
+      "theme": "uwizeye",
+      "fixedLanguage": "rw",
+      "accent": "#ffd18a",
+      "accent2": "#7caa76",
+      "glow": "#ffc66c",
+      "intro": "A LIGHT FOR THE JOURNEY",
+      "title": "A new dawn, a new beginning.",
+      "lead": "A quiet mountain sunrise and a little light for every step ahead.",
+      "opening": "Light your lantern ✦",
+      "sound": "warm",
+      "rw": {
+        "greeting": "Umwaka Mushya Muhire, Uwizeye!",
+        "message": "Nkwifurije ko umwaka wa 2027 uzakuzanira amahoro, ibyishimo, ubuzima bwiza n'amahirwe mashya. Uzakubere umwaka wo gutera imbere, kugera ku ntego zawe no kubona umusaruro mwiza w'imbaraga ushyiraho. Mu bihe byiza no mu bigoye, uzahore ugira imbaraga, ukwihangana n'icyizere byo gukomeza. Imana iguhe umugisha, ikurinde kandi ikuyobore muri buri ntambwe. Uzagire umwaka mwiza, wuzuye ibyiza n'ibyishimo!",
+        "closing": "Umwaka wa 2027 uzakubere umwaka w'amajyambere, amahoro n'umugisha."
+      }
+    },
+    "deborah": {
+      "name": "Deborah",
+      "photo": "deborah.jpeg",
+      "theme": "deborah",
+      "chooseLanguage": true,
+      "accent": "#ffadd8",
+      "accent2": "#b69aff",
+      "glow": "#ef9cff",
+      "intro": "THE ENCHANTED GARDEN",
+      "title": "Let something beautiful unfold.",
+      "lead": "A garden of colour, fluttering wings and fresh beginnings is waiting for you.",
+      "opening": "Release the butterflies 🦋",
+      "sound": "bells",
+      "en": {
+        "greeting": "Let Your Light Shine, Deborah!",
+        "message": "Here is to a 2027 filled with fresh beginnings, brave decisions and moments that make you genuinely happy. May you discover new reasons to believe in yourself, find calm when life feels loud, and have the courage to follow the paths that matter to you. I hope your hard work is rewarded, your kindness finds its way back to you, and the year gives you memories you will be glad to keep. May every new month bring something beautiful to look forward to. Have a truly wonderful New Year!",
+        "closing": "Courage, happiness and light on every step of your journey."
+      },
+      "rw": {
+        "greeting": "Rabagirana muri uyu mwaka, Deborah!",
+        "message": "Nkwifurije umwaka wa 2027 urangwa n'intangiriro nshya, ibyemezo byiza n'ibihe bigusigira ibyishimo nyakuri. Uhore ubona impamvu nshya zo kwiyizera, amahoro mu gihe ubuzima bugoye, n'ubutwari bwo gukurikira inzira zifite agaciro kuri wowe. Imihate yawe izagire umusaruro, ineza ugirira abandi ikugarukire, kandi uyu mwaka uzakuzanire urwibutso ruzagushimisha. Buri kwezi kuzagire ikintu cyiza ugira amatsiko yo kwakira. Ugire umwaka mushya mwiza cyane!",
+        "closing": "Ubutwari bwinshi, ibyishimo byinshi n’umucyo mwinshi mu nzira yawe."
+      }
+    },
+    "theofile": {
+      "name": "Theofile",
+      "photo": "theofile.png",
+      "theme": "theofile",
+      "fixedLanguage": "en",
+      "accent": "#83ddff",
+      "accent2": "#6c91ff",
+      "glow": "#43caff",
+      "intro": "NAVIGATE YOUR NEXT CHAPTER",
+      "title": "Your next horizon is calling.",
+      "lead": "Set your direction, gather momentum and move towards what matters.",
+      "opening": "Power up your compass ⟡",
+      "sound": "pulse",
+      "en": {
+        "greeting": "Make It a Remarkable Year, Theofile!",
+        "message": "May 2027 be a year in which your plans gain momentum, your hard work turns into achievements, and every challenge teaches you something that makes you stronger. I wish you clear goals, the discipline to pursue them, good people around you and the confidence to take worthwhile opportunities. May your health stay strong, your progress be meaningful and your days include plenty of happiness beyond the things you accomplish. Keep moving forward — there is so much possibility in a fresh beginning. Happy New Year!",
+        "closing": "New goals. Strong focus. Meaningful progress. Your year starts now."
+      }
+    },
+    "philemon": {
+      "name": "Philemon",
+      "photo": "philemon.jpeg",
+      "theme": "philemon",
+      "accent": "#ffd58a",
+      "accent2": "#b86b45",
+      "glow": "#ffb85c",
+      "emblem": "🏡",
+      "intro": "A LIGHT FOR THE WHOLE FAMILY",
+      "title": "A new year of togetherness.",
+      "lead": "I wanted to send you and your family a little New Year surprise.",
+      "opening": "Open your New Year surprise ✨",
+      "sound": "celebration",
+      "fixedLanguage": "en",
+      "en": {
+        "greeting": "Happy New Year to you and your family!",
+        "message": "I hope 2027 brings your family peace, good health, unity and many reasons to celebrate. May your home be filled with kindness, your plans move forward, and each new day bring fresh hope. I wish you all a joyful year filled with growth, laughter and beautiful memories.",
+        "closing": "Wishing you and your family a year of togetherness, blessings and shared happiness."
+      }
+    },
+    "martha": {
+      "name": "Martha",
+      "photo": "martha.jpeg",
+      "theme": "martha",
+      "accent": "#ffb2c8",
+      "accent2": "#ad78dc",
+      "glow": "#ff83b7",
+      "emblem": "🌺",
+      "intro": "A BLOOMING NEW CHAPTER",
+      "title": "Let good things unfold.",
+      "lead": "I made this little New Year surprise to send you my warmest wishes.",
+      "opening": "Open your New Year surprise ✨",
+      "sound": "celebration",
+      "fixedLanguage": "en",
+      "en": {
+        "greeting": "Happy New Year, Martha!",
+        "message": "May 2027 bring you renewed confidence, peaceful moments and opportunities that help you flourish. May your hard work be rewarded, your kindness return to you, and your days be filled with meaningful progress and genuine happiness. Have a beautiful year ahead, Martha!",
+        "closing": "May your year bloom with joy and possibility."
+      }
+    },
+    "uwiragiye": {
+      "name": "Uwiragiye",
+      "photo": "uwiragiye.png",
+      "theme": "uwiragiye",
+      "accent": "#a7e8d0",
+      "accent2": "#398d85",
+      "glow": "#67e6c4",
+      "emblem": "🧭",
+      "intro": "A FRESH HORIZON",
+      "title": "Intangiriro nshya iragutegereje.",
+      "lead": "Nagukoreye aka gashya k'umwaka mushya, kagenewe kukwifuriza ibyiza.",
+      "opening": "Fungura ubutumwa bwawe ✨",
+      "sound": "warm",
+      "fixedLanguage": "rw",
+      "rw": {
+        "greeting": "Umwaka Mushya Muhire, Uwiragiye!",
+        "message": "Nkwifurije ko umwaka wa 2027 uzakuzanira amahoro, ubuzima bwiza n'amahirwe mashya. Nkwifurije imbaraga zo guhangana n'ibikugora, intambwe zifatika mu ntego zawe, n'abantu beza bazagushyigikira. Uhore ubona impamvu zo gushimira no kumwenyura. Nizera ko uyu mwaka uzakuzanira ibyishimo n'iterambere.",
+        "closing": "Ukomereze imbere ufite icyizere; ibyiza biri imbere."
+      }
+    },
+    "damul": {
+      "name": "Damul",
+      "photo": "damul.png",
+      "theme": "damul",
+      "accent": "#9be4ff",
+      "accent2": "#4e78c5",
+      "glow": "#64caff",
+      "emblem": "🌊",
+      "intro": "A NEW WAVE OF POSSIBILITY",
+      "title": "Uyu mwaka uzawugire uw'intsinzi.",
+      "lead": "Nagukoreye aka gashya kugira ngo ngutangirire umwaka nkwifuriza ibyiza.",
+      "opening": "Fungura ubutumwa bwawe ✨",
+      "sound": "pulse",
+      "fixedLanguage": "rw",
+      "rw": {
+        "greeting": "Umwaka Mushya Muhire, Damul!",
+        "message": "Mu mwaka wa 2027, nkwifurije kugira icyerekezo gisobanutse, ubutwari bwo gutera intambwe nshya n'umusaruro uzishimira. Nkwifurije imbaraga zo gukurikira ibyo wifuza, kwihangana mu bihe bigoye, n'abantu beza bazaba hafi yawe. Uyu mwaka uzakubere uw'iterambere, amahoro n'ibihe byiza utazibagirwa.",
+        "closing": "Imbaraga nshya, amahirwe mashya n'umwaka mwiza cyane."
+      }
+    },
+    "eric": {
+      "name": "Eric",
+      "photo": "eric.jpeg",
+      "theme": "eric",
+      "accent": "#b6c8ff",
+      "accent2": "#596ac4",
+      "glow": "#8daaff",
+      "emblem": "🚀",
+      "intro": "A YEAR TO RISE",
+      "title": "Komeza utere imbere.",
+      "lead": "Nagukoreye aka gashya k'umwaka mushya, nkwifuriza gutera imbere no kugera kure.",
+      "opening": "Fungura ubutumwa bwawe ✨",
+      "sound": "pulse",
+      "fixedLanguage": "rw",
+      "rw": {
+        "greeting": "Umwaka Mushya Muhire, Eric!",
+        "message": "Nkwifurije ko umwaka wa 2027 uzaguhesha umusaruro w'imihate yawe, ukagukingurira amarembo y'amahirwe mashya kandi ukakuzanira ubuzima bwiza n'ibyishimo. Uhore ugira intego, wige ku byo uhura na byo, kandi ukomeze gutera imbere. Nkwifurije kuzagera kure no kwishimira intambwe uzaba umaze gutera.",
+        "closing": "Komeza ugire intego, icyizere n'imbaraga zo gutera imbere."
+      }
+    },
+    "gisubizo": {
+      "name": "Gisubizo",
+      "photo": "irene.jpeg",
+      "theme": "gisubizo",
+      "accent": "#b5e3a2",
+      "accent2": "#4f9d76",
+      "glow": "#a4ed91",
+      "emblem": "🌿",
+      "intro": "A GARDEN OF NEW BEGINNINGS",
+      "title": "Grow into your next chapter.",
+      "lead": "I made this little New Year surprise to send you my warmest wishes.",
+      "opening": "Open your New Year surprise ✨",
+      "sound": "celebration",
+      "fixedLanguage": "en",
+      "en": {
+        "greeting": "Happy New Year, Gisubizo!",
+        "message": "May 2027 bring you peace, fresh inspiration and the confidence to pursue your dreams. May your efforts grow into meaningful results, your friendships bring encouragement, and your year be rich with health, happiness and new possibilities. Wishing you a truly wonderful New Year.",
+        "closing": "May your hopes take root and your happiness grow."
+      }
+    },
+    "rita": {
+      "name": "Rita",
+      "photo": "rita.jpg",
+      "theme": "rita",
+      "accent": "#ffc1a8",
+      "accent2": "#d77b9e",
+      "glow": "#ffad91",
+      "emblem": "✨",
+      "intro": "A LITTLE MORE MAGIC",
+      "title": "Umwaka mwiza uragutegereje.",
+      "lead": "Nagukoreye aka gashya k'umwaka mushya, nkwifuriza ibyishimo n'amahirwe.",
+      "opening": "Fungura ubutumwa bwawe ✨",
+      "sound": "bells",
+      "fixedLanguage": "rw",
+      "rw": {
+        "greeting": "Umwaka Mushya Muhire, Rita!",
+        "message": "Nkwifurije ko umwaka mushya uzakubera mwiza, ukakuzanira amahoro igihe uyakeneye, ibyishimo mu bihe byiza n'amahirwe yo gutera imbere. Nkwifurije ubuzima bwiza, kugera ku ntego zawe, urwibutso rwiza n'uduce twinshi tw'ibyishimo mu buzima bwa buri munsi. Ugire umwaka mwiza kandi udasanzwe.",
+        "closing": "Umwaka wa 2027 uzakubere mwiza, urangwe n'ibyishimo n'ibitangaza."
+      }
+    },
+    "fofa": {
+      "name": "Fofa",
+      "photo": "fofa.png",
+      "theme": "fofa",
+      "accent": "#d4b4ff",
+      "accent2": "#8065d0",
+      "glow": "#b99aff",
+      "emblem": "💜",
+      "intro": "A SKY FULL OF POSSIBILITIES",
+      "title": "Rota ibikomeye, utere imbere.",
+      "lead": "Nagukoreye aka gashya k'umwaka mushya, nkwifuriza ibyiza byinshi.",
+      "opening": "Fungura ubutumwa bwawe ✨",
+      "sound": "bells",
+      "fixedLanguage": "rw",
+      "rw": {
+        "greeting": "Umwaka Mushya Muhire, Fofa!",
+        "message": "Nkwifurije umwaka wa 2027 wuzuye ubutwari bwo kurota ibikomeye, imbaraga zo gukomeza n'ibyishimo byo kubona imihate yawe itanga umusaruro. Uzagire abantu bagutera inkunga, amahoro muri buri bihe n'amahirwe azagufasha kugera ku byo wifuza. Nkwifurije umwaka urabagirana, urangwa n'ibyishimo n'intsinzi.",
+        "closing": "Uyu mwaka uzakubere uw'ibyishimo, ubutwari n'intsinzi."
+      }
+    },
+    "haland": {
+      "name": "Haland",
+      "photo": "haland.jpeg",
+      "theme": "haland",
+      "accent": "#9bdcff",
+      "accent2": "#f1c66f",
+      "glow": "#83dfff",
+      "emblem": "🏔️",
+      "intro": "A NEW HORIZON",
+      "title": "Umwaka mushya, amahirwe mashya.",
+      "lead": "Nagukoreye aka gashya k'umwaka mushya, nkwifuriza ibyiza n'iterambere.",
+      "opening": "Fungura ubutumwa bwawe ✨",
+      "sound": "warm",
+      "fixedLanguage": "rw",
+      "rw": {
+        "greeting": "Umwaka Mushya Muhire, Haland!",
+        "message": "Nkwifurije ko umwaka wa 2027 uzakuzanira amahoro, ubuzima bwiza n'amahirwe menshi. Uzakubere umwaka wo kugera ku ntego zawe, gutera imbere no kubona umusaruro w'imihate yawe. Mu byo uzakora byose, uzagire imbaraga, icyizere n'ubutwari bwo gukomeza n'iyo inzira yaba igoye. Nkwifurije ibyishimo, umugisha n'ibihe byiza byinshi muri uyu mwaka mushya.",
+        "closing": "Umwaka mushya uzakubere intangiriro y'ibyiza byinshi."
+      }
+    },
+    "sentia": {
+      "name": "Sentia",
+      "photo": "sentia.png",
+      "theme": "sentia",
+      "fixedLanguage": "rw",
+      "accent": "#ffc1d9",
+      "accent2": "#9d75ff",
+      "glow": "#ff8fc9",
+      "emblem": "✿",
+      "intro": "A LITTLE LIGHT MADE FOR YOU",
+      "title": "A bright new chapter begins.",
+      "lead": "A gentle sparkle, a joyful surprise, and warm wishes are waiting for you.",
+      "opening": "Open your New Year surprise ✨",
+      "sound": "bells",
+      "en": {
+        "greeting": "Happy New Year, Sentia!",
+        "message": "May 2027 bring you bright mornings, peaceful moments and many reasons to smile. I hope your kindness comes back to you in beautiful ways, your hard work leads to things you are proud of, and new opportunities help you grow. May you feel supported, confident and ready for every good thing this year has waiting for you. Wishing you a joyful year filled with laughter, lovely memories and fresh possibilities.",
+        "closing": "May your year sparkle with happiness, confidence and new beginnings."
+      },
+      "rw": {
+        "greeting": "Umwaka Mushya Muhire, Sentia!",
+        "message": "Nkwifurije ko umwaka wa 2027 uzakuzanira ibyishimo, amahoro n’impamvu nyinshi zo kumwenyura. Ineza yawe izakugarukire mu buryo bwiza, imihate yawe iguhe umusaruro wishimira, kandi amahirwe mashya agufashe gutera imbere. Uhore wumva ko ushyigikiwe, wiyizere kandi witegure kwakira ibyiza uyu mwaka waguteguriye. Nkwifurije umwaka urimo ibitwenge, urwibutso rwiza n’intangiriro nshya.",
+        "closing": "Uyu mwaka uzakubere uw’ibyishimo, icyizere n’intangiriro nziza."
+      }
+    },
+    "hariette": {
+      "name": "Hariette",
+      "photo": "hariette.jpeg",
+      "theme": "hariette",
+      "fixedLanguage": "en",
+      "accent": "#ffb4bd",
+      "accent2": "#ffcf73",
+      "glow": "#ff9a9f",
+      "emblem": "🌸",
+      "intro": "A GARDEN OF GOOD THINGS",
+      "title": "Let your best moments bloom.",
+      "lead": "Your New Year surprise is wrapped in colour, warmth and a little magic.",
+      "opening": "Let the celebration bloom 🌸",
+      "sound": "crystal",
+      "en": {
+        "greeting": "A Wonderful New Year, Hariette!",
+        "message": "I hope 2027 gives you room to grow, reasons to laugh and the courage to welcome exciting new beginnings. May your days be touched by kindness, your plans move forward one step at a time, and the people around you remind you how valued you are. I wish you good health, calm when you need it, and many moments that make you feel proud and happy. May this year bloom into something truly beautiful for you.",
+        "closing": "Wishing you a year of blooming hopes and beautiful memories."
+      },
+      "rw": {
+        "greeting": "Umwaka Mushya Muhire, Hariette!",
+        "message": "Nkwifurije ko umwaka wa 2027 ukongerera imbaraga zo gutera imbere, ukakuzanira ibitwenge n’ubutwari bwo kwakira intangiriro nshya. Iminsi yawe irangwe n’ineza, imigambi yawe itere intambwe nziza, kandi abantu bakwegereye bakwibutse agaciro kawe. Nkwifurije ubuzima bwiza, amahoro mu bihe uyakeneye n’ibihe byinshi bigutera ishema n’ibyishimo. Uyu mwaka uzakubere mwiza kandi urangwe n’ibyiza byinshi.",
+        "closing": "Nkwifurije umwaka urangwa n’icyizere kimera n’urwibutso rwiza."
+      }
+    },
+    "mbayine": {
+      "name": "Mbayine",
+      "photo": "mbayine.jpeg",
+      "theme": "mbayine",
+      "fixedLanguage": "en",
+      "accent": "#8fe3ee",
+      "accent2": "#4a83db",
+      "glow": "#5bd9ed",
+      "emblem": "◉",
+      "intro": "A NEW HORIZON IS WAITING",
+      "title": "Move toward what matters.",
+      "lead": "A fresh year brings new direction, new strength and room to make progress.",
+      "opening": "Set your new course ✦",
+      "sound": "warm",
+      "en": {
+        "greeting": "Happy New Year, Mbayine!",
+        "message": "May 2027 bring you steady progress, clear direction and the strength to follow through on what matters to you. I hope your efforts open meaningful doors, your good decisions lead to lasting results, and every challenge helps you discover more of your own resilience. May you have good health, dependable people beside you and plenty of moments to enjoy the journey. Wishing you a successful, peaceful and memorable year ahead.",
+        "closing": "May every step forward bring purpose, progress and happiness."
+      },
+      "rw": {
+        "greeting": "Umwaka Mushya Muhire, Mbayine!",
+        "message": "Nkwifurije ko umwaka wa 2027 uzakuzanira iterambere rirambye, icyerekezo gisobanutse n’imbaraga zo kugera ku byo wiyemeje. Imihate yawe izagukingurire imiryango y’ibyiza, ibyemezo byawe biguhe umusaruro urambye, kandi imbogamizi zose zikwibutse imbaraga ufite. Uhore ugira ubuzima bwiza, abantu wizeye bakuri hafi n’ibihe byinshi byo kwishimira urugendo. Nkwifurije umwaka w’amahoro, intsinzi n’urwibutso rwiza.",
+        "closing": "Buri ntambwe igutere imbere ikuzanire intego, iterambere n’ibyishimo."
+      }
+    },
+    "igore": {
+      "name": "Igore",
+      "photo": "igore.jpeg",
+      "theme": "igore",
+      "fixedLanguage": "en",
+      "accent": "#a9c6ff",
+      "accent2": "#bd83ff",
+      "glow": "#8ea8ff",
+      "emblem": "✦",
+      "intro": "A SKY FULL OF POSSIBILITIES",
+      "title": "Your next adventure starts here.",
+      "lead": "Step into the year with confidence, curiosity and a little extra sparkle.",
+      "opening": "Launch into your New Year ✨",
+      "sound": "pulse",
+      "en": {
+        "greeting": "Happy New Year, Igore!",
+        "message": "May 2027 take you toward exciting opportunities, worthwhile goals and experiences that stay with you for years to come. I hope you meet each challenge with courage, celebrate every bit of progress and keep making time for the people and moments that matter most. May your health stay strong, your confidence keep growing and your plans find a clear path forward. Here is to a year of discovery, achievement and genuine happiness.",
+        "closing": "Wishing you a bold new year and a bright road ahead."
+      },
+      "rw": {
+        "greeting": "Umwaka Mushya Muhire, Igore!",
+        "message": "Nkwifurije ko umwaka wa 2027 uzakuyobora ku mahirwe ashimishije, intego zifite agaciro n’ibintu bizakomeza kukunezeza igihe kirekire. Uzakire imbogamizi ufite ubutwari, wishimire buri terambere ugezeho kandi ukomeze kubona umwanya w’abantu n’ibihe bifite agaciro kuri wowe. Uhore ugira ubuzima bwiza, icyizere cyawe gikomeze kwiyongera, kandi imigambi yawe ibone inzira isobanutse. Ugire umwaka w’ibyiza bishya, intsinzi n’ibyishimo nyakuri.",
+        "closing": "Nkwifurije umwaka mushya w’ubutwari n’inzira irabagirana."
+      }
+    },
+    "joviah": {
+      "name": "Joviah",
+      "photo": "Joviah.jpeg",
+      "theme": "joviah",
+      "fixedLanguage": "en",
+      "intro": "A little something, just for you",
+      "title": "Before the year turns a page...",
+      "lead": "A little sparkle, a little surprise, and a whole lot of good wishes are waiting for you. Enter your name to unlock it.",
+      "opening": "Open your New Year surprise ✨",
+      "sound": "crystal",
+      "en": {
+        "greeting": "Happy New Year!",
+        "message": "As we welcome a brand-new year, I just want you to know that I'm genuinely grateful to have you as a friend. Thank you for the good moments, the conversations, the laughter and the kindness you've shared. I hope 2027 brings you peace when life gets busy, happiness in the little things, success in the things you work hard for, and beautiful opportunities you never expected. May you keep growing, smiling, shining and becoming everything you dream of. Whatever this new year brings, I hope it brings you many reasons to feel proud and happy. You deserve a lovely year ahead, Joviah!",
+        "closing": "May your 2027 sparkle from beginning to end. ✨"
+      }
+    },
+    "csa-class": {
+      "name": "CSA Class",
+      "photo": "csaclass.jpg",
+      "theme": "csa",
+      "chooseLanguage": true,
+      "collective": true,
+      "accent": "#e6d4ff",
+      "accent2": "#ffc86e",
+      "glow": "#b69aff",
+      "intro": "ONE CLASS • MANY CONSTELLATIONS",
+      "title": "Many paths. One bright future.",
+      "lead": "Every star has its own light. Together, we make a constellation.",
+      "opening": "Bring our constellation to life ✨",
+      "sound": "celebration",
+      "en": {
+        "greeting": "To an Unforgettable Year, CSA Class!",
+        "message": "To everyone in the CSA Class: I hope 2027 brings you progress you can be proud of, friendships that grow stronger, and achievements worth celebrating. I encourage each of you to stay curious, support one another, learn from every challenge and keep moving towards your goals. I wish you good health, confidence, determination and opportunities to show what you can do. May your class make wonderful new memories, reach new milestones and make this year count. Happy New Year to all of you!",
+        "closing": "One class. Many ambitions. A remarkable new chapter ahead."
+      },
+      "rw": {
+        "greeting": "Umwaka Mushya Muhire, CSA Class!",
+        "message": "Banyeshuri mwese bo muri CSA Class, mbifurije ko umwaka wa 2027 uzabazanira iterambere, ubucuti burushaho gukomera n’intsinzi muzishimira. Ndabashishikariza gukomeza kugira amatsiko yo kwiga, guterana inkunga, kwigira ku mbogamizi no gukomeza kugana ku ntego zanyu. Mbifurije ubuzima bwiza, icyizere, umuhate n’amahirwe yo kugaragaza ubushobozi bwanyu. Umwaka wanyu uzababere igihe cyo gukora ibintu byiza, kugera ku ntego nshya no kugira urwibutso rwiza. Umwaka mushya muhire kuri mwese!",
+        "closing": "Ishuri rimwe. Intego nyinshi. Ejo hazaza heza kuri mwe mwese."
+      }
+    },
+    "bonheur-kubwayo": {
+      "name": "Bonheur Kubwayo",
+      "photo": "bonheur.jpeg",
+      "theme": "bonheur",
+      "accent": "#f6d28b",
+      "accent2": "#d07a8d",
+      "glow": "#ffd17a",
+      "emblem": "☀️",
+      "intro": "A YEAR OF BRIGHT POSSIBILITIES",
+      "title": "Let your light travel far.",
+      "lead": "I made this little New Year surprise to send you my warmest wishes.",
+      "opening": "Open your New Year surprise ✨",
+      "sound": "celebration",
+      "fixedLanguage": "en",
+      "en": {
+        "greeting": "Happy New Year, Bonheur Kubwayo!",
+        "message": "May 2027 bring you lasting happiness, good health and opportunities that match your hopes. May every challenge strengthen your resolve, every effort move you closer to your goals, and every ordinary day hold a reason to smile. Wishing you a year full of progress and beautiful surprises.",
+        "closing": "May happiness and possibility accompany you all year."
+      }
+    }
+  }
+}
