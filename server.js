@@ -40,7 +40,7 @@ const SMTP_USER = process.env.SMTP_USER || '';
 const SMTP_PASS = process.env.SMTP_PASS || '';
 const FROM_EMAIL = process.env.EMAIL_FROM || 'noreply.deeprwa@gmail.com';
 const FROM_NAME = 'DeepRWA';
-const LOGO_URL = 'https://deeprwa.kozow.com/av.png';
+const LOGO_URL = 'https://deeprwa.kozow.com/av.png?v=20270102-email-logo';
 
 let smtpTransport = null;
 if (SMTP_HOST && SMTP_USER && SMTP_PASS) {
