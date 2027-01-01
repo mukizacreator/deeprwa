@@ -1,11 +1,11 @@
-# DeepRWA - Your AI Guide to Rwanda 🇷🇼
+# DeepRWA - Your AI Guide to Rwanda <img src="./rwanda-flag.svg" width="30" height="20" alt="Rwanda flag">
 
-[![Live](https://img.shields.io/badge/live-deeprwa.agentdomains.co-blue)](https://deeprwa.agentdomains.co)
+[![Live](https://img.shields.io/badge/live-deeprwa.kozow.com-blue)](https://deeprwa.kozow.com)
 [![License](https://img.shields.io/badge/license-MIT-green)](./LICENSE)
 
 **DeepRWA** is a free, multilingual AI assistant specialised in everything about Rwanda - history, culture, tourism, geography, notable people, education, agriculture, business, and daily life.
 
-👉 **Try it live: [https://deeprwa.agentdomains.co](https://deeprwa.agentdomains.co)**
+👉 **Try it live: [https://deeprwa.kozow.com](https://deeprwa.kozow.com)**
 
 ---
 
@@ -27,7 +27,7 @@
 - **Frontend** - vanilla JavaScript, HTML, CSS. No framework, no build step.
 - **Backend** - Node.js + Express, streaming over SSE.
 - **Database, Auth, Storage** - Supabase.
-- **Email** - Brevo.
+- **Email** - Gmail SMTP with Nodemailer.
 - **AI providers** - Groq -> Gemini -> Cloudflare -> OpenRouter -> NVIDIA -> Pollinations.
 - **Hosting** - Altare.
 - **Analytics** - Cloudflare Web Analytics.
@@ -48,6 +48,7 @@ deeprwa/
 ├── supabase/
 │   └── migrations/
 ├── av.png
+├── rwanda-flag.svg
 ├── server.js
 ├── package.json
 ├── LICENSE
@@ -79,8 +80,12 @@ JWT_SECRET=change-me
 SUPABASE_URL=
 SUPABASE_ANON_KEY=
 SUPABASE_SERVICE_KEY=
-BREVO_API_KEY=
-EMAIL_FROM=
+EMAIL_FROM=noreply.deeprwa@gmail.com
+SMTP_HOST=smtp.gmail.com
+SMTP_PORT=465
+SMTP_SECURE=true
+SMTP_USER=noreply.deeprwa@gmail.com
+SMTP_PASS=
 GROQ_API_KEY=
 GEMINI_API_KEY=
 OPENROUTER_API_KEY=
@@ -91,6 +96,8 @@ CF_API_TOKEN=
 GITHUB_REPOSITORY=mukizacreator/deeprwa
 GITHUB_TOKEN=
 ```
+
+`SMTP_PASS` must be a Google-generated app password. Keep it in Altare's private environment settings and do not commit it to GitHub.
 
 ---
 
