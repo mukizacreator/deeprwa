@@ -9,7 +9,7 @@ const jwt = require('jsonwebtoken');
 const { createClient } = require('@supabase/supabase-js');
 const { authenticator } = require('otplib');
 const QRCode = require('qrcode');
-const brevo = require('@getbrevo/brevo');
+const nodemailer = require('nodemailer');
 const ws = require('ws');
 
 const app = express();
@@ -32,19 +32,33 @@ const supabase = (supabaseUrl && supabaseKey)
 
 const supabaseConfigured = !!supabase;
 
-// ============ BREVO ============
-let brevoClient = null;
-try {
-  if (process.env.BREVO_API_KEY) {
-    brevoClient = new brevo.TransactionalEmailsApi();
-    brevoClient.setApiKey(brevo.TransactionalEmailsApiApiKeys.apiKey, process.env.BREVO_API_KEY);
-    console.log('✅ Brevo client initialized');
-  }
-} catch (e) { console.error('❌ Brevo init failed:', e.message); }
-
-const FROM_EMAIL = process.env.EMAIL_FROM || 'noreply@deeprwa.agentdomains.co';
+// ============ GMAIL SMTP ============
+const SMTP_HOST = process.env.SMTP_HOST || 'smtp.gmail.com';
+const SMTP_PORT = Number(process.env.SMTP_PORT || 465);
+const SMTP_SECURE = String(process.env.SMTP_SECURE || (SMTP_PORT === 465 ? 'true' : 'false')).toLowerCase() === 'true';
+const SMTP_USER = process.env.SMTP_USER || '';
+const SMTP_PASS = process.env.SMTP_PASS || '';
+const FROM_EMAIL = process.env.EMAIL_FROM || 'noreply.deeprwa@gmail.com';
 const FROM_NAME = 'DeepRWA';
-const LOGO_URL = 'https://deeprwa.agentdomains.co/av.png';
+const LOGO_CID = 'deeprwa-logo';
+const LOGO_URL = `cid:${LOGO_CID}`;
+const LOGO_PATH = path.join(__dirname, 'av.png');
+
+let smtpTransport = null;
+if (SMTP_HOST && SMTP_USER && SMTP_PASS) {
+  smtpTransport = nodemailer.createTransport({
+    host: SMTP_HOST,
+    port: SMTP_PORT,
+    secure: SMTP_SECURE,
+    auth: { user: SMTP_USER, pass: SMTP_PASS },
+    connectionTimeout: 15000,
+    greetingTimeout: 10000,
+    socketTimeout: 20000
+  });
+  console.log('✅ Gmail SMTP transport initialized.');
+} else {
+  console.warn('⚠️ Gmail SMTP is not configured. Set SMTP_HOST, SMTP_PORT, SMTP_SECURE, SMTP_USER, and SMTP_PASS.');
+}
 
 const ACTION_SUBJECTS = {
   signup: 'DeepRWA verification code', login: 'DeepRWA login code',
@@ -84,44 +98,53 @@ function buildVerificationEmailHtml(action, code) {
 }
 
 async function sendEmailRaw(to, subject, html) {
-  const m = new brevo.SendSmtpEmail();
-  m.subject = subject; m.htmlContent = html;
-  m.sender = { name: FROM_NAME, email: FROM_EMAIL };
-  m.to = [{ email: to }];
-  return await brevoClient.sendTransacEmail(m);
+  if (!smtpTransport) throw new Error('Gmail SMTP transport is not configured.');
+  return await smtpTransport.sendMail({
+    from: `"${FROM_NAME}" <${FROM_EMAIL}>`,
+    to,
+    subject,
+    html,
+    attachments: [{
+      filename: 'av.png',
+      path: LOGO_PATH,
+      cid: LOGO_CID,
+      contentDisposition: 'inline'
+    }]
+  });
 }
 
-
-function logBrevoError(label, err) {
-  const body = err?.response?.body || err?.body || {};
+function logSmtpError(label, err) {
+  let message = String(err?.message || 'SMTP delivery failed');
+  if (SMTP_PASS) message = message.split(SMTP_PASS).join('[redacted]');
   console.error(`❌ ${label}`, {
-    message: err?.message || null,
-    status: err?.status || err?.statusCode || null,
-    code: body?.code || err?.code || null,
-    detail: body?.message || null,
-    causeCode: err?.cause?.code || null,
-    causeMessage: err?.cause?.message || null
+    message,
+    code: err?.code || null,
+    responseCode: err?.responseCode || null,
+    command: err?.command || null
   });
 }
 
 async function sendEmailCode(toEmail, code, purpose = 'verification') {
-  if (!brevoClient) { console.error('❌ Brevo not configured'); return false; }
+  if (!smtpTransport) {
+    console.error('Gmail SMTP is not configured. Set SMTP_HOST, SMTP_PORT, SMTP_SECURE, SMTP_USER, and SMTP_PASS.');
+    return false;
+  }
   const subject = ACTION_SUBJECTS[purpose] || 'DeepRWA verification code';
   const html = buildVerificationEmailHtml(purpose, code);
   try {
     const r = await sendEmailRaw(toEmail, subject, html);
-    console.log(`✅ Email sent to ${toEmail} (${purpose}) — id: ${r?.body?.messageId || 'n/a'}`);
+    console.log(`✅ Email sent to ${toEmail} (${purpose}) - id: ${r?.messageId || 'n/a'}`);
     return true;
   } catch (err) {
-    logBrevoError(`Brevo attempt 1 failed for ${toEmail}`, err);
+    logSmtpError(`SMTP attempt 1 failed for ${toEmail}`, err);
   }
   await new Promise(r => setTimeout(r, 1500));
   try {
     const r = await sendEmailRaw(toEmail, subject, html);
-    console.log(`✅ Email sent (retry) to ${toEmail} (${purpose}) — id: ${r?.body?.messageId || 'n/a'}`);
+    console.log(`✅ Email sent on retry to ${toEmail} (${purpose}) - id: ${r?.messageId || 'n/a'}`);
     return true;
   } catch (err) {
-    logBrevoError(`Retry also failed for ${toEmail}`, err);
+    logSmtpError(`SMTP retry failed for ${toEmail}`, err);
     return false;
   }
 }
@@ -951,7 +974,7 @@ const streamGroq = withCooldown('groq', async function* (msgs, opts = {}) {
 const streamOpenRouter = withCooldown('or', async function* (msgs, opts = {}) {
   if (!process.env.OPENROUTER_API_KEY) throw new Error('not configured');
   yield* streamOpenAICompat('https://openrouter.ai/api/v1/chat/completions',
-    { Authorization: `Bearer ${process.env.OPENROUTER_API_KEY}`, 'HTTP-Referer': 'https://deeprwa.agentdomains.co', 'X-Title': 'DeepRWA' },
+    { Authorization: `Bearer ${process.env.OPENROUTER_API_KEY}`, 'HTTP-Referer': 'https://deeprwa.kozow.com', 'X-Title': 'DeepRWA' },
     { model: 'openrouter/free', messages: sanitizeForProvider(msgs), stream: true, temperature: 0.7, max_tokens: opts.maxTokens || 4096 }, 'OpenRouter');
 });
 
@@ -1035,7 +1058,7 @@ async function* streamOpenRouterVision(messages, attachments, opts = {}) {
   if (!images.length) throw new Error('no images');
   if (!process.env.OPENROUTER_API_KEY) throw new Error('not configured');
   yield* streamOpenAICompat('https://openrouter.ai/api/v1/chat/completions',
-    { Authorization: `Bearer ${process.env.OPENROUTER_API_KEY}`, 'HTTP-Referer': 'https://deeprwa.agentdomains.co', 'X-Title': 'DeepRWA' },
+    { Authorization: `Bearer ${process.env.OPENROUTER_API_KEY}`, 'HTTP-Referer': 'https://deeprwa.kozow.com', 'X-Title': 'DeepRWA' },
     { model: 'openrouter/free', messages: toOpenAIVisionMessages(messages, images), stream: true, temperature: 0.7, max_tokens: opts.maxTokens || 4096 }, 'OpenRouter Vision');
 }
 
@@ -1219,7 +1242,7 @@ async function generateTitleViaProviders(msg) {
     try {
       const raw = await callTitleModel({
         url: 'https://openrouter.ai/api/v1/chat/completions',
-        headers: { Authorization: `Bearer ${process.env.OPENROUTER_API_KEY}`, 'HTTP-Referer': 'https://deeprwa.agentdomains.co', 'X-Title': 'DeepRWA' },
+        headers: { Authorization: `Bearer ${process.env.OPENROUTER_API_KEY}`, 'HTTP-Referer': 'https://deeprwa.kozow.com', 'X-Title': 'DeepRWA' },
         model: 'openrouter/free', prompt
       });
       const cleaned = cleanTitle(raw, msg);
@@ -1297,8 +1320,8 @@ async function generateChatTitle(firstMessage) {
 
 // ============ ROUTES ============
 app.get('/api/config', (req, res) => res.json({ name: 'DeepRWA', version: '4.7.0', supabaseUrl: supabaseUrl || null, supabaseAnonKey: supabaseAnon || null }));
-app.get('/robots.txt', (req, res) => res.type('text/plain').send(`User-agent: *\nAllow: /\nSitemap: https://deeprwa.agentdomains.co/sitemap.xml\n`));
-app.get('/sitemap.xml', (req, res) => res.type('application/xml').send(`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n  <url><loc>https://deeprwa.agentdomains.co/</loc><changefreq>weekly</changefreq><priority>1.0</priority></url>\n</urlset>`));
+app.get('/robots.txt', (req, res) => res.type('text/plain').send(`User-agent: *\nAllow: /\nSitemap: https://deeprwa.kozow.com/sitemap.xml\n`));
+app.get('/sitemap.xml', (req, res) => res.type('application/xml').send(`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n  <url><loc>https://deeprwa.kozow.com/</loc><changefreq>weekly</changefreq><priority>1.0</priority></url>\n</urlset>`));
 
 // ============ IMAGE PROVIDER DIAGNOSTICS ============
 app.get('/api/debug/image-providers', (req, res) => {
@@ -1986,7 +2009,7 @@ app.post('/api/share/guest', async (req, res) => {
   const token = crypto.randomBytes(16).toString('hex');
   const { error } = await supabase.from('guest_shares').insert({ token, messages });
   if (error) return res.status(500).json({ error: error.message });
-  res.json({ token, url: `https://deeprwa.agentdomains.co/share/${token}` });
+  res.json({ token, url: `https://deeprwa.kozow.com/share/${token}` });
 });
 app.get('/api/share/:token', async (req, res) => {
   const { token } = req.params;
