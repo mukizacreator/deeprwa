@@ -3920,7 +3920,7 @@ function installGuideFor(p) {
   if (p.isFirefox) {
     return {
       title: `Install on ${p.os}`,
-      steps: ['Desktop Firefox can\'t install web apps.', 'Open <b>deeprwa.agentdomains.co</b> in <b>Chrome</b> or <b>Edge</b>.', 'Click the <b>install icon</b> in the address bar.'],
+      steps: ['Desktop Firefox can\'t install web apps.', 'Open <b>deeprwa.kozow.com</b> in <b>Chrome</b> or <b>Edge</b>.', 'Click the <b>install icon</b> in the address bar.'],
       note: 'You can keep using DeepRWA in Firefox normally — only the app install needs Chrome or Edge.'
     };
   }
@@ -3982,7 +3982,7 @@ function renderGetAppBody() {
 
   let main;
   if (standalone) {
-    main = `<div class="getapp-installed"><i data-lucide="check-circle"></i><div><b>You're using the DeepRWA app.</b><span>To get it on another device, open <b>deeprwa.agentdomains.co</b> there, or use the steps below.</span></div></div>`;
+    main = `<div class="getapp-installed"><i data-lucide="check-circle"></i><div><b>You're using the DeepRWA app.</b><span>To get it on another device, open <b>deeprwa.kozow.com</b> there, or use the steps below.</span></div></div>`;
   } else if (canNative) {
     main = `<button class="btn-primary getapp-primary" data-getapp-install><i data-lucide="download"></i>Install DeepRWA on this ${PLATFORM.isMobile ? 'phone' : 'computer'}</button>
       <p class="getapp-note">Free · no app store needed · about 1 MB · updates automatically.</p>`;
@@ -4031,7 +4031,7 @@ async function triggerNativeInstall() {
 }
 
 async function shareAppLink() {
-  const url = 'https://deeprwa.agentdomains.co/';
+  const url = 'https://deeprwa.kozow.com/';
   if (navigator.share) {
     try { await navigator.share({ title: 'DeepRWA', text: 'DeepRWA — your AI assistant, made in Rwanda', url }); return; } catch (e) { if (e && e.name === 'AbortError') return; }
   }
