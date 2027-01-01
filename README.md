@@ -1,70 +1,166 @@
-# DeepRWA — AI guide to Rwanda and personal gift experiences
+# DeepRWA - Your AI Guide to Rwanda 🇷🇼
 
-DeepRWA is a vanilla JavaScript/HTML/CSS app with a Node.js/Express backend. The New Year gift experience stays at the existing `/gift-from-Mukiza/` URL. The private shared Admin Workspace is available at `/admin/` on the same origin.
+[![Live](https://img.shields.io/badge/live-deeprwa.agentdomains.co-blue)](https://deeprwa.agentdomains.co)
+[![License](https://img.shields.io/badge/license-MIT-green)](./LICENSE)
 
-## Project layout
+**DeepRWA** is a free, multilingual AI assistant specialised in everything about Rwanda - history, culture, tourism, geography, notable people, education, agriculture, business, and daily life.
 
-```text
-public/
-  index.html                   DeepRWA app
-  main.js
-  style.css
-  admin/                       Admin UI, announcements and revision notice clients
-  gift-from-Mukiza/            Gift experience and recipient photos
-server.js                      API, auth and admin authorization
-supabase/migrations/           Database setup for admin, gifts, events and announcements
+👉 **Try it live: [https://deeprwa.agentdomains.co](https://deeprwa.agentdomains.co)**
+
+---
+
+## What DeepRWA does
+
+- **Rwanda-only focus** - answers questions about Rwanda and politely declines off-topic ones.
+- **Multilingual** - replies in the exact language the user writes in.
+- **File understanding** - reads images, PDFs, and text files related to Rwanda.
+- **Persistent chat history** - syncs across devices.
+- **Message versioning** - editing a message preserves previous versions.
+- **Public sharing** - share any chat or single message via a read-only link.
+- **Security** - email-verified signup, optional 2FA, per-device session management.
+- **Universal responsiveness** - works on phones, tablets, foldables, touch laptops, desktops.
+
+---
+
+## Tech stack
+
+- **Frontend** - vanilla JavaScript, HTML, CSS. No framework, no build step.
+- **Backend** - Node.js + Express, streaming over SSE.
+- **Database, Auth, Storage** - Supabase.
+- **Email** - Brevo.
+- **AI providers** - Groq -> Gemini -> Cloudflare -> OpenRouter -> NVIDIA -> Pollinations.
+- **Hosting** - Altare.
+- **Analytics** - Cloudflare Web Analytics.
+
+---
+
+## Project structure
+
+```
+deeprwa/
+├── public/
+│   ├── admin/
+│   ├── gift-from-Mukiza/
+│   ├── index.html
+│   ├── main.js
+│   ├── share.html
+│   └── style.css
+├── supabase/
+│   └── migrations/
+├── av.png
+├── server.js
+├── package.json
+├── LICENSE
+└── README.md
 ```
 
-## Admin Workspace setup (one-time)
+---
 
-1. Deploy the repository to the existing Altare app. Keep its current domain and `/gift-from-Mukiza/` path.
-2. In the existing Supabase project, open **SQL Editor** and run `supabase/migrations/202701010001_admin_workspace.sql` once.
-3. Sign into DeepRWA with the account that should own the workspace. In Supabase SQL Editor, run the bootstrap query at the bottom of that migration after replacing `YOUR_LOGIN_EMAIL` with that account email. It grants only that existing user the `owner` role.
-4. Sign in to DeepRWA and open **Account → Admin workspace**, or visit `/admin/`. The page uses the existing signed DeepRWA session. Every private operation is checked against `admin_members` on the server; changing browser data cannot grant admin access.
-5. In Gift Studio, edit a built-in person to create a saved override, add a new person, upload a JPG/PNG/WebP photo, preview the existing live gift, then publish. The app stores the published recipient settings in Supabase. The gift URL and all existing GitHub paths stay unchanged.
-
-Built-in recipient content is included as a baseline. It remains unchanged until an admin deliberately edits and publishes that recipient. Saved drafts do not affect visitors. The history action can restore a previous version as a draft. The built-in 3D model, animation and sound presets can be selected in Gift Studio; a completely new animation/model implementation still requires a code deployment.
-
-Gift photos uploaded through the studio are stored in the public Supabase `gift-photos` bucket. As with the photos already hosted in the public GitHub repository, a public image URL can be saved or screenshotted by a visitor. Upload only images you intend to display publicly.
-
-## Announcements and GitHub releases
-
-Announcements are stored in Supabase and can be targeted at DeepRWA, the gift experience, or both. They show as dismissible notices in the relevant public pages.
-
-To enable the optional **Publish GitHub release** action, add these secrets in the existing Altare service environment (never in a public file):
-
-```text
-GITHUB_REPOSITORY=mukizacreator/deeprwa
-GITHUB_TOKEN=<fine-grained token with Contents: Read and write on this repository>
-```
-
-The token is only used by the protected Express endpoint after it verifies the signed session and admin role. A GitHub Release is separate from changing app source; source changes still deploy through the repository’s configured deployment flow. The admin can copy a release-note draft without enabling a GitHub token.
-
-## Published gift updates
-
-On publish, the server increments `gift_state.revision`. Gift pages read current published JSON with `Cache-Control: no-store` and check for a newer revision. When they detect one, they display a refresh notice; clicking it reloads the page and loads the new settings. Existing GitHub HTML, CSS, and photo changes still need the normal Altare deployment so the static files update.
-
-## Local run
+## Running locally
 
 ```bash
+git clone https://github.com/mukizacreator/deeprwa.git
+cd deeprwa
 npm install
 npm start
 ```
 
-Use the same required environment variables already configured for DeepRWA, including `JWT_SECRET`, `SUPABASE_URL`, `SUPABASE_ANON_KEY`, and `SUPABASE_SERVICE_KEY`. Never put `SUPABASE_SERVICE_KEY` or `GITHUB_TOKEN` in `public/` or commit them. The server needs Node.js 22 or newer as declared in `package.json`.
+Open http://localhost:5000.
 
-## Free-tier limits
+Requires Node.js 22+ and a Supabase project with tables: `profiles`, `conversations`, `messages`, `sessions`, `guest_shares`.
 
-This adds no separate hosted service and no payment integration. Supabase Free and Altare’s free service can run it without a card while within their published quotas. They are not unlimited: database, storage, traffic, and hosting limits still apply, and this project cannot guarantee perpetual operation at any usage level. The Supabase photo bucket shares the free storage allowance.
+---
 
-## Security and data
+## Environment variables
 
-- Admin permissions are checked on every protected API request against `admin_members`.
+```env
+PORT=5000
+JWT_SECRET=change-me
+SUPABASE_URL=
+SUPABASE_ANON_KEY=
+SUPABASE_SERVICE_KEY=
+BREVO_API_KEY=
+EMAIL_FROM=
+GROQ_API_KEY=
+GEMINI_API_KEY=
+OPENROUTER_API_KEY=
+NVIDIA_API_KEY=
+CF_ACCOUNT_ID=
+CF_API_TOKEN=
+# Optional: enables GitHub Release publishing from Admin Workspace
+GITHUB_REPOSITORY=mukizacreator/deeprwa
+GITHUB_TOKEN=
+```
+
+---
+
+## Deployment
+
+- **Altare** - connect this GitHub repository as an app and use `npm install` / `npm start`. Keep the current domain and app paths unchanged.
+- **Supabase** - create the existing app tables and enable RLS. Run `supabase/migrations/202701010001_admin_workspace.sql` once to add the Admin Workspace tables and gift photo bucket.
+- **Keep-alive** - UptimeRobot pings `/health` every 5 min. cron-job.org pings Supabase twice a week.
+
+---
+
+## Admin Workspace
+
+Open `/admin/` on the DeepRWA site after signing in with your existing DeepRWA account. The workspace includes Gift Studio, activity totals, admin change history, and announcements for DeepRWA and the gift experience.
+
+To grant the first owner, run the admin migration above in Supabase SQL Editor. Then run this query in a new SQL Editor query, replacing the email with the email on your DeepRWA account:
+
+```sql
+insert into public.admin_members (user_id, role)
+select id, 'owner'
+from auth.users
+where lower(email) = lower('YOUR_DEEPRWA_LOGIN_EMAIL')
+on conflict (user_id) do update set role = 'owner';
+```
+
+Gift edits are saved as drafts until published. Publishing updates the gift settings in Supabase and makes gift pages show a refresh notice. The gift URL remains `/gift-from-Mukiza/`. Existing model, animation and music presets are available in Gift Studio. New code-based models still need a GitHub deployment.
+
+Photos uploaded from Gift Studio are placed in a public Supabase Storage bucket. Upload only photos you intend to display publicly.
+
+To publish GitHub Releases from the workspace, set `GITHUB_REPOSITORY` and `GITHUB_TOKEN` as private environment variables on the Altare app. Never commit the token or put it in a public file. This is optional; app announcements do not need a GitHub token.
+
+---
+
+## Security
+
+- Admin access is checked on the server against the Supabase `admin_members` table.
 - Supabase service credentials stay on the server; browser requests do not receive the service key.
-- Gift event telemetry records a recipient key, event type, and time only; it does not record visitor-entered names, gift messages, or photos.
-- Database tables in this migration have RLS enabled and direct browser table privileges revoked. The Express server handles authorized admin operations.
-- Admin actions are written to `admin_audit_log`; saved gift versions are recorded in `gift_revisions`.
+- Gift event records store the recipient key, event type and time, not visitor-entered names or message text.
+- Admin changes and gift versions are recorded in `admin_audit_log` and `gift_revisions`.
+- Passwords handled by Supabase Auth.
+- Email-verified signup and login codes.
+- Optional TOTP 2FA.
+- Per-device session revocation.
+- JWT-protected API routes.
+- Rate limiting on all `/api/*`.
 
-## Existing infrastructure
+---
 
-The app continues to use the existing DeepRWA backend and Supabase project. Altare is the current hosting provider; there is no Render setup in this repository.
+## Roadmap
+
+- Image generation
+- Web search for time-sensitive questions
+- Voice input / output
+- PWA install (already works)
+- Public API
+
+---
+
+## About
+
+DeepRWA is built and maintained by **[Emmanuel Mukiza](https://github.com/mukizacreator)** under **The Star🌟**, a software studio founded on **August 8, 2023**.
+
+---
+
+## License
+
+MIT - see [LICENSE](./LICENSE).
+
+---
+
+⭐ If you find DeepRWA useful, please star this repository.
+
+The free hosting and database plans have usage quotas. This project does not enable paid billing, but free plans are not unlimited.
