@@ -40,9 +40,7 @@ const SMTP_USER = process.env.SMTP_USER || '';
 const SMTP_PASS = process.env.SMTP_PASS || '';
 const FROM_EMAIL = process.env.EMAIL_FROM || 'noreply.deeprwa@gmail.com';
 const FROM_NAME = 'DeepRWA';
-const LOGO_CID = 'deeprwa-logo';
-const LOGO_URL = `cid:${LOGO_CID}`;
-const LOGO_PATH = path.join(__dirname, 'av.png');
+const LOGO_URL = 'https://deeprwa.kozow.com/av.png';
 
 let smtpTransport = null;
 if (SMTP_HOST && SMTP_USER && SMTP_PASS) {
@@ -103,13 +101,7 @@ async function sendEmailRaw(to, subject, html) {
     from: `"${FROM_NAME}" <${FROM_EMAIL}>`,
     to,
     subject,
-    html,
-    attachments: [{
-      filename: 'av.png',
-      path: LOGO_PATH,
-      cid: LOGO_CID,
-      contentDisposition: 'inline'
-    }]
+    html
   });
 }
 
