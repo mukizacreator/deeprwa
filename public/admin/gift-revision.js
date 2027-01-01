@@ -1,0 +1,9 @@
+(() => {
+  'use strict';
+  if (!location.pathname.startsWith('/gift-from-Mukiza')) return;
+  let baseline=null, offered=null, timer=0;
+  const key='deeprwa_gift_published_revision';
+  function show(revision){if(offered===revision)return;offered=revision;let box=document.getElementById('giftPublishedNotice');if(!box){box=document.createElement('aside');box.id='giftPublishedNotice';box.setAttribute('role','status');box.style.cssText='position:fixed;z-index:10015;left:50%;top:max(14px,env(safe-area-inset-top));translate:-50% 0;width:min(92vw,480px);display:flex;align-items:center;gap:10px;padding:11px 13px;border:1px solid #c6b7ff88;border-radius:14px;background:#17192ff2;color:#fff;box-shadow:0 10px 32px #0009;font:600 13px/1.4 system-ui;backdrop-filter:blur(14px)';const msg=document.createElement('span');msg.textContent='A newly published gift update is ready.';msg.style.flex='1';const btn=document.createElement('button');btn.type='button';btn.textContent='Refresh';btn.style.cssText='border:0;border-radius:9px;padding:8px 10px;background:#e4d8ff;color:#19172c;font-weight:800;cursor:pointer';btn.addEventListener('click',()=>{try{localStorage.setItem(key,String(offered));}catch(_){}location.reload();});box.append(msg,btn);document.body.append(box);}box.hidden=false;}
+  async function check(){try{const r=await fetch('/api/gifts/public',{cache:'no-store'});if(!r.ok)return;const d=await r.json(),revision=Number(d.revision)||1;if(baseline===null){let stored=null;try{stored=Number(localStorage.getItem(key))||null;}catch(_){}baseline=stored??revision;if(stored===null){try{localStorage.setItem(key,String(revision));}catch(_){}}return;}if(revision>baseline)show(revision);}catch(_){}}
+  check();timer=setInterval(check,60000);window.addEventListener('focus',check);document.addEventListener('visibilitychange',()=>{if(!document.hidden)check();});
+})();
