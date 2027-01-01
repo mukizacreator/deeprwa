@@ -2001,6 +2001,209 @@ app.get('/api/share/:token', async (req, res) => {
 });
 app.get('/share/:token', (req, res) => res.sendFile(path.join(__dirname, 'public', 'share.html')));
 
+// ============ ADMIN WORKSPACE + GIFT CONFIGURATION ============
+const ADMIN_ROLES = new Set(['owner', 'admin', 'editor', 'analyst']);
+const ADMIN_WRITE_ROLES = new Set(['owner', 'admin', 'editor']);
+const GIFT_ID_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+function privateNoStore(res) { res.set('Cache-Control', 'no-store, no-cache, must-revalidate, private'); res.set('Pragma', 'no-cache'); }
+async function requireAdmin(req, res, next) {
+  const userId = getUserId(req);
+  if (!userId) return res.status(401).json({ error: 'Auth required' });
+  if (!supabase) return res.status(503).json({ error: 'Admin storage is not configured' });
+  try {
+    const { data: member, error } = await supabase.from('admin_members').select('role').eq('user_id', userId).maybeSingle();
+    if (error) throw error;
+    if (!member || !ADMIN_ROLES.has(member.role)) return res.status(403).json({ error: 'Admin access required' });
+    const clientId = String(req.headers['x-client-id'] || '').trim().slice(0, 80);
+    if (clientId) {
+      const { data: session } = await supabase.from('sessions').select('revoked').eq('user_id', userId).eq('client_id', clientId).maybeSingle();
+      if (session?.revoked) return res.status(401).json({ error: 'Session has been revoked', code: 'SESSION_REVOKED' });
+    }
+    req.userId = userId; req.adminRole = member.role; next();
+  } catch (error) { console.error('[admin] access check failed:', error.message); return res.status(503).json({ error: 'Could not verify admin access' }); }
+}
+function requireAdminWrite(req, res, next) {
+  if (!ADMIN_WRITE_ROLES.has(req.adminRole)) return res.status(403).json({ error: 'This admin role is read-only' });
+  next();
+}
+async function auditAdmin(actor, action, target, details = {}) {
+  try { await supabase.from('admin_audit_log').insert({ actor, action, target: target || null, details }); }
+  catch (e) { console.warn('[admin] audit log insert failed:', e.message); }
+}
+function safeGiftConfig(input) {
+  if (!input || typeof input !== 'object' || Array.isArray(input)) return null;
+  let raw;
+  try { raw = JSON.stringify(input); } catch { return null; }
+  if (!raw || raw.length > 50000) return null;
+  const clone = JSON.parse(raw);
+  if (typeof clone.name !== 'string' || !clone.name.trim() || clone.name.length > 80) return null;
+  if (clone.photo && (typeof clone.photo !== 'string' || clone.photo.length > 500 || /^\s*javascript:/i.test(clone.photo))) return null;
+  if (clone.emblem && (typeof clone.emblem !== 'string' || clone.emblem.length > 24 || /[<>"'`]/.test(clone.emblem))) return null;
+  for (const key of ['accent', 'accent2', 'glow']) if (clone[key] !== undefined && (typeof clone[key] !== 'string' || !/^#[0-9a-fA-F]{6}$/.test(clone[key]))) return null;
+  for (const key of ['intro', 'title', 'lead', 'opening', 'sound', 'soundProfile', 'theme', 'accent', 'accent2', 'glow', 'fixedLanguage']) {
+    if (clone[key] !== undefined && (typeof clone[key] !== 'string' || clone[key].length > 5000)) return null;
+  }
+  for (const lang of ['en', 'rw']) {
+    if (clone[lang] !== undefined) {
+      if (!clone[lang] || typeof clone[lang] !== 'object' || Array.isArray(clone[lang])) return null;
+      for (const key of ['greeting', 'message', 'closing']) if (clone[lang][key] !== undefined && (typeof clone[lang][key] !== 'string' || clone[lang][key].length > 12000)) return null;
+    }
+  }
+  return clone;
+}
+async function bumpGiftRevision(actor) {
+  const { data, error } = await supabase.from('gift_state').select('revision').eq('id', 1).maybeSingle();
+  if (error) throw error;
+  const revision = Number(data?.revision || 1) + 1;
+  const result = await supabase.from('gift_state').upsert({ id: 1, revision, updated_at: new Date().toISOString(), updated_by: actor });
+  if (result.error) throw result.error;
+  return revision;
+}
+app.get('/api/gifts/public', async (_req, res) => {
+  privateNoStore(res);
+  if (!supabase) return res.json({ revision: 1, updatedAt: null, recipients: {} });
+  try {
+    const [{ data: rows, error: giftsError }, { data: state, error: stateError }] = await Promise.all([
+      supabase.from('gift_recipients').select('id,display_name,config,published_config').eq('published', true).eq('archived', false),
+      supabase.from('gift_state').select('revision,updated_at').eq('id', 1).maybeSingle()
+    ]);
+    if (giftsError) throw giftsError;
+    if (stateError) throw stateError;
+    const recipients = Object.fromEntries((rows || []).map(r => [r.id, r.published_config || r.config]));
+    res.json({ revision: Number(state?.revision || 1), updatedAt: state?.updated_at || null, recipients });
+  } catch (error) { console.error('[gifts/public]', error.message); res.status(503).json({ error: 'Gift settings are temporarily unavailable' }); }
+});
+app.post('/api/gifts/events', async (req, res) => {
+  privateNoStore(res);
+  const recipientId = String(req.body?.recipientId || 'unknown').toLowerCase().slice(0, 80);
+  const eventType = String(req.body?.eventType || '');
+  const allowed = new Set(['gift_opened', 'message_viewed', 'photo_previewed', 'celebration', 'new_name']);
+  if (!GIFT_ID_RE.test(recipientId) && recipientId !== 'unknown') return res.status(400).json({ error: 'Invalid recipient' });
+  if (!allowed.has(eventType)) return res.status(400).json({ error: 'Invalid event' });
+  try { const { error } = await supabase.from('gift_events').insert({ recipient_id: recipientId, event_type: eventType }); if (error) throw error; res.status(202).json({ ok: true }); }
+  catch (error) { console.warn('[gift event]', error.message); res.status(503).json({ error: 'Event not recorded' }); }
+});
+app.get('/api/announcements/active', async (req, res) => {
+  privateNoStore(res);
+  if (!supabase) return res.json({ announcements: [] });
+  const audience = ['app', 'gift'].includes(req.query.audience) ? req.query.audience : 'both';
+  try {
+    const { data, error } = await supabase.from('app_announcements').select('id,title,body,audience,severity,created_at,starts_at,ends_at').eq('published', true).lte('starts_at', new Date().toISOString()).or(`ends_at.is.null,ends_at.gt.${new Date().toISOString()}`).in('audience', [audience, 'both']).order('created_at', { ascending: false }).limit(3);
+    if (error) throw error; res.json({ announcements: data || [] });
+  } catch (error) { console.warn('[announcements/public]', error.message); res.json({ announcements: [] }); }
+});
+app.get('/api/admin/me', requireAdmin, (req, res) => { privateNoStore(res); res.json({ userId: req.userId, role: req.adminRole, githubConfigured: !!(process.env.GITHUB_TOKEN && process.env.GITHUB_REPOSITORY) }); });
+app.get('/api/admin/overview', requireAdmin, async (_req, res) => {
+  privateNoStore(res);
+  try {
+    const count = async table => { const { count, error } = await supabase.from(table).select('*', { count: 'exact', head: true }); if (error) throw error; return count || 0; };
+    const results = await Promise.all([
+      count('profiles'), count('conversations'), count('sessions'), supabase.from('gift_recipients').select('id', { count: 'exact', head: true }).eq('published', true).eq('archived', false),
+      supabase.from('gift_state').select('revision').eq('id', 1).maybeSingle(), supabase.from('gift_events').select('id', { count: 'exact', head: true }).eq('event_type', 'gift_opened'),
+      supabase.from('gift_events').select('recipient_id,event_type,created_at').order('created_at', { ascending: false }).limit(14),
+      supabase.from('admin_audit_log').select('action,target,created_at').order('created_at', { ascending: false }).limit(16)
+    ]);
+    const [profiles, conversations, sessions, giftRows, state, giftOpens, events, audits] = results;
+    for (const r of [giftRows, state, giftOpens, events, audits]) if (r.error) throw r.error;
+    res.json({ metrics: { profiles, conversations, sessions, giftRecipients: giftRows.count || 0, giftRevision: state.data?.revision || 1, giftOpens: giftOpens.count || 0 }, recentEvents: events.data || [], adminAudit: audits.data || [] });
+  } catch (error) { console.error('[admin/overview]', error.message); res.status(500).json({ error: 'Could not load the operations snapshot' }); }
+});
+app.post('/api/admin/gift-photo', requireAdmin, requireAdminWrite, async (req, res) => {
+  privateNoStore(res);
+  const { filename, mimeType, data } = req.body || {};
+  const name = String(filename || '').split(/[\\/]/).pop().replace(/[^a-zA-Z0-9._-]/g, '-').slice(0, 120);
+  const types = new Set(['image/jpeg', 'image/png', 'image/webp']);
+  if (!name || !types.has(mimeType) || typeof data !== 'string' || data.length > 11_200_000) return res.status(400).json({ error: 'Choose a JPG, PNG, or WebP file under 8 MB' });
+  try {
+    const bytes = Buffer.from(data, 'base64');
+    if (!bytes.length || bytes.length > 8 * 1024 * 1024) return res.status(413).json({ error: 'Photo exceeds the 8 MB limit' });
+    const bucket = process.env.GIFT_STORAGE_BUCKET || 'gift-photos';
+    const { error } = await supabase.storage.from(bucket).upload(name, bytes, { contentType: mimeType, upsert: true, cacheControl: '60' });
+    if (error) throw error;
+    const { data: publicData } = supabase.storage.from(bucket).getPublicUrl(name);
+    await auditAdmin(req.userId, 'gift.photo.upload', name, { bytes: bytes.length, mimeType });
+    res.json({ filename: name, url: publicData.publicUrl });
+  } catch (error) { console.error('[admin/gift-photo]', error.message); res.status(500).json({ error: 'Photo upload failed. Check that the gift-photos bucket exists.' }); }
+});
+app.get('/api/admin/gifts', requireAdmin, async (_req, res) => {
+  privateNoStore(res);
+  try { const { data, error } = await supabase.from('gift_recipients').select('*').order('display_name'); if (error) throw error; res.json({ records: data || [] }); }
+  catch (error) { res.status(500).json({ error: 'Could not load gift records. Run the admin database migration first.' }); }
+});
+app.put('/api/admin/gifts/:id', requireAdmin, requireAdminWrite, async (req, res) => {
+  privateNoStore(res);
+  const id = String(req.params.id || '').toLowerCase(); const displayName = String(req.body?.display_name || '').trim(); const config = safeGiftConfig(req.body?.config);
+  if (!GIFT_ID_RE.test(id) || !displayName || displayName.length > 80 || !config) return res.status(400).json({ error: 'Recipient key, display name, or settings are invalid' });
+  try {
+    const { data: old } = await supabase.from('gift_recipients').select('published,archived,published_config').eq('id', id).maybeSingle();
+    const { error } = await supabase.from('gift_recipients').upsert({ id, display_name: displayName, config, published_config: old?.published_config || null, published: old?.published || false, archived: false, updated_by: req.userId, updated_at: new Date().toISOString() });
+    if (error) throw error;
+    await supabase.from('gift_revisions').insert({ recipient_id: id, display_name: displayName, config, action: 'save', actor: req.userId });
+    await auditAdmin(req.userId, 'gift.save', id, { displayName });
+    res.json({ ok: true, id });
+  } catch (error) { console.error('[admin/gifts/save]', error.message); res.status(500).json({ error: 'Could not save this gift draft' }); }
+});
+app.post('/api/admin/gifts/:id/publish', requireAdmin, requireAdminWrite, async (req, res) => {
+  privateNoStore(res); const id = String(req.params.id || '').toLowerCase(); if (!GIFT_ID_RE.test(id)) return res.status(400).json({ error: 'Invalid recipient key' });
+  try {
+    const { data: row, error: findError } = await supabase.from('gift_recipients').select('id,display_name,config').eq('id', id).maybeSingle();
+    if (findError) throw findError; if (!row) return res.status(404).json({ error: 'Save this recipient before publishing' });
+    const { error } = await supabase.from('gift_recipients').update({ published: true, published_config: row.config, archived: false, updated_by: req.userId, updated_at: new Date().toISOString() }).eq('id', id); if (error) throw error;
+    await supabase.from('gift_revisions').insert({ recipient_id: id, display_name: row.display_name, config: row.config, action: 'publish', actor: req.userId });
+    const revision = await bumpGiftRevision(req.userId); await auditAdmin(req.userId, 'gift.publish', id, { revision });
+    res.json({ ok: true, revision });
+  } catch (error) { console.error('[admin/gifts/publish]', error.message); res.status(500).json({ error: 'Could not publish this gift' }); }
+});
+app.get('/api/admin/gifts/:id/revisions', requireAdmin, async (req, res) => {
+  privateNoStore(res); const id = String(req.params.id || '').toLowerCase();
+  try { const { data, error } = await supabase.from('gift_revisions').select('revision,recipient_id,display_name,action,created_at').eq('recipient_id', id).order('revision', { ascending: false }).limit(30); if (error) throw error; res.json({ revisions: data || [] }); }
+  catch (error) { res.status(500).json({ error: 'Could not load this gift history' }); }
+});
+app.post('/api/admin/gifts/:id/restore/:revision', requireAdmin, requireAdminWrite, async (req, res) => {
+  privateNoStore(res); const id = String(req.params.id || '').toLowerCase(), revision = Number(req.params.revision);
+  if (!GIFT_ID_RE.test(id) || !Number.isSafeInteger(revision) || revision < 1) return res.status(400).json({ error: 'Invalid version' });
+  try {
+    const { data: saved, error: findError } = await supabase.from('gift_revisions').select('display_name,config').eq('recipient_id', id).eq('revision', revision).maybeSingle();
+    if (findError) throw findError; if (!saved) return res.status(404).json({ error: 'Saved version was not found' });
+    const { data: current } = await supabase.from('gift_recipients').select('published,published_config').eq('id', id).maybeSingle();
+    const { error } = await supabase.from('gift_recipients').upsert({ id, display_name: saved.display_name, config: saved.config, published_config: current?.published_config || null, published: current?.published || false, archived: false, updated_by: req.userId, updated_at: new Date().toISOString() }); if (error) throw error;
+    await supabase.from('gift_revisions').insert({ recipient_id: id, display_name: saved.display_name, config: saved.config, action: 'restore', actor: req.userId });
+    await auditAdmin(req.userId, 'gift.restore', id, { sourceRevision: revision }); res.json({ ok: true });
+  } catch (error) { res.status(500).json({ error: 'Could not restore this version' }); }
+});
+app.post('/api/admin/gifts/:id/archive', requireAdmin, requireAdminWrite, async (req, res) => {
+  privateNoStore(res); const id = String(req.params.id || '').toLowerCase();
+  try { const { data: row, error: findError } = await supabase.from('gift_recipients').select('display_name,config').eq('id', id).maybeSingle(); if (findError) throw findError; if (!row) return res.status(404).json({ error: 'Recipient override not found' }); const { error } = await supabase.from('gift_recipients').update({ archived: true, published: false, updated_by: req.userId, updated_at: new Date().toISOString() }).eq('id', id); if (error) throw error; await supabase.from('gift_revisions').insert({ recipient_id: id, display_name: row.display_name, config: row.config, action: 'archive', actor: req.userId }); const revision = await bumpGiftRevision(req.userId); await auditAdmin(req.userId, 'gift.archive', id, { revision }); res.json({ ok: true, revision }); }
+  catch (error) { res.status(500).json({ error: 'Could not archive this gift' }); }
+});
+app.get('/api/admin/announcements', requireAdmin, async (_req, res) => {
+  privateNoStore(res);
+  try { const { data, error } = await supabase.from('app_announcements').select('*').order('created_at', { ascending: false }).limit(50); if (error) throw error; res.json({ announcements: data || [] }); }
+  catch (error) { res.status(500).json({ error: 'Could not load announcements' }); }
+});
+app.post('/api/admin/announcements', requireAdmin, requireAdminWrite, async (req, res) => {
+  privateNoStore(res); const title = String(req.body?.title || '').trim(), body = String(req.body?.body || '').trim(); const audience = req.body?.audience, severity = req.body?.severity;
+  if (!title || title.length > 140 || !body || body.length > 3000 || !['app','gift','both'].includes(audience) || !['info','success','warning','security'].includes(severity)) return res.status(400).json({ error: 'Announcement fields are invalid' });
+  try { const { data, error } = await supabase.from('app_announcements').insert({ title, body, audience, severity, published: req.body?.published === true, created_by: req.userId }).select().single(); if (error) throw error; await auditAdmin(req.userId, req.body?.published ? 'announcement.publish' : 'announcement.save', String(data.id), { audience, severity }); res.json({ announcement: data }); }
+  catch (error) { console.error('[admin/announcements]', error.message); res.status(500).json({ error: 'Could not save this announcement' }); }
+});
+app.post('/api/admin/announcements/:id/unpublish', requireAdmin, requireAdminWrite, async (req, res) => {
+  privateNoStore(res); const id = Number(req.params.id); if (!Number.isSafeInteger(id) || id < 1) return res.status(400).json({ error: 'Invalid announcement' });
+  try { const { error } = await supabase.from('app_announcements').update({ published: false }).eq('id', id); if (error) throw error; await auditAdmin(req.userId, 'announcement.unpublish', String(id)); res.json({ ok: true }); }
+  catch (error) { res.status(500).json({ error: 'Could not unpublish this announcement' }); }
+});
+app.post('/api/admin/github-release', requireAdmin, requireAdminWrite, async (req, res) => {
+  privateNoStore(res); const token = process.env.GITHUB_TOKEN, repository = process.env.GITHUB_REPOSITORY;
+  if (!token || !repository || !/^[^/]+\/[^/]+$/.test(repository)) return res.status(503).json({ error: 'GitHub publishing is not configured on the server' });
+  const tag_name = String(req.body?.tag || '').trim(), name = String(req.body?.name || '').trim(), body = String(req.body?.body || '').trim();
+  if (!/^[-A-Za-z0-9._]{1,80}$/.test(tag_name) || !name || name.length > 140 || !body || body.length > 5000) return res.status(400).json({ error: 'Release tag, title, or notes are invalid' });
+  try {
+    const response = await fetch(`https://api.github.com/repos/${repository}/releases`, { method: 'POST', headers: { 'Accept': 'application/vnd.github+json', 'Authorization': `Bearer ${token}`, 'X-GitHub-Api-Version': '2022-11-28', 'Content-Type': 'application/json', 'User-Agent': 'DeepRWA-Admin-Workspace' }, body: JSON.stringify({ tag_name, name, body, draft: false, prerelease: false }) });
+    const result = await response.json().catch(() => ({})); if (!response.ok) return res.status(response.status === 422 ? 409 : 502).json({ error: result.message || 'GitHub did not accept the release' });
+    await auditAdmin(req.userId, 'github.release.publish', tag_name, { url: result.html_url }); res.json({ ok: true, url: result.html_url });
+  } catch (error) { console.error('[admin/github-release]', error.message); res.status(502).json({ error: 'Could not reach GitHub' }); }
+});
+
 // STATIC
 const PUBLIC_DIR = path.join(__dirname, 'public');
 app.use(express.static(PUBLIC_DIR));
