@@ -40,7 +40,7 @@ const SMTP_USER = process.env.SMTP_USER || '';
 const SMTP_PASS = process.env.SMTP_PASS || '';
 const FROM_EMAIL = process.env.EMAIL_FROM || 'noreply.deeprwa@gmail.com';
 const FROM_NAME = 'DeepRWA';
-const LOGO_URL = 'https://raw.githubusercontent.com/mukizacreator/deeprwa/main/email-logo.png?v=20270102-email-logo';
+const LOGO_URL = 'https://raw.githubusercontent.com/mukizacreator/deeprwa/main/av.png?v=20270102-logo-r2';
 
 let smtpTransport = null;
 if (SMTP_HOST && SMTP_USER && SMTP_PASS) {
@@ -187,7 +187,27 @@ async function isEmailTakenByOther(email, uid) { const u = await findUserByEmail
 
 // ============ AUTH HELPERS ============
 function getUserId(req) { const a = req.headers.authorization; if (!a?.startsWith('Bearer ')) return null; try { return jwt.verify(a.slice(7), JWT_SECRET).sub; } catch { return null; } }
-async function requireAuth(req, res, next) { const u = getUserId(req); if (!u) return res.status(401).json({ error: 'Auth required' }); req.userId = u; next(); }
+async function requireAuth(req, res, next) {
+  const u = getUserId(req);
+  if (!u) return res.status(401).json({ error: 'Auth required' });
+  req.userId = u;
+  const clientId = String(req.headers['x-client-id'] || '').trim().slice(0, 80);
+  if (clientId && supabase) {
+    try {
+      const { data: session, error } = await supabase.from('sessions').select('revoked').eq('user_id', u).eq('client_id', clientId).maybeSingle();
+      if (error) throw error;
+      if (session?.revoked) return res.status(401).json({ error: 'Session has been revoked', code: 'SESSION_REVOKED' });
+      if (!session) {
+        const { data: account, error: accountError } = await supabase.auth.admin.getUserById(u);
+        if (accountError || !account?.user) return res.status(401).json({ error: 'Account is no longer active', code: 'ACCOUNT_UNAVAILABLE' });
+      }
+    } catch (error) {
+      console.warn('[auth] session check failed:', error.message);
+      return res.status(503).json({ error: 'Could not verify this session' });
+    }
+  }
+  next();
+}
 // Checks an email + password against Supabase Auth and says WHY it failed.
 // Before, every failure (rate limit, unconfirmed email, outage, wrong password)
 // was reported as "Invalid email or password", which hid the real problem.
@@ -2024,6 +2044,7 @@ function privateNoStore(res) { res.set('Cache-Control', 'no-store, no-cache, mus
 async function requireAdmin(req, res, next) {
   const userId = getUserId(req);
   if (!userId) return res.status(401).json({ error: 'Auth required' });
+  const claims = jwt.decode(String(req.headers.authorization || '').slice(7));
   if (!supabase) return res.status(503).json({ error: 'Admin storage is not configured' });
   try {
     const { data: member, error } = await supabase.from('admin_members').select('role').eq('user_id', userId).maybeSingle();
@@ -2034,11 +2055,15 @@ async function requireAdmin(req, res, next) {
       const { data: session } = await supabase.from('sessions').select('revoked').eq('user_id', userId).eq('client_id', clientId).maybeSingle();
       if (session?.revoked) return res.status(401).json({ error: 'Session has been revoked', code: 'SESSION_REVOKED' });
     }
-    req.userId = userId; req.adminRole = member.role; next();
+    req.userId = userId; req.userEmail = claims?.email || ''; req.adminRole = member.role; next();
   } catch (error) { console.error('[admin] access check failed:', error.message); return res.status(503).json({ error: 'Could not verify admin access' }); }
 }
 function requireAdminWrite(req, res, next) {
   if (!ADMIN_WRITE_ROLES.has(req.adminRole)) return res.status(403).json({ error: 'This admin role is read-only' });
+  next();
+}
+function requireAccountAdmin(req, res, next) {
+  if (!['owner', 'admin'].includes(req.adminRole)) return res.status(403).json({ error: 'Owner or admin access is required for private account and conversation data' });
   next();
 }
 async function auditAdmin(actor, action, target, details = {}) {
@@ -2107,7 +2132,196 @@ app.get('/api/announcements/active', async (req, res) => {
     if (error) throw error; res.json({ announcements: data || [] });
   } catch (error) { console.warn('[announcements/public]', error.message); res.json({ announcements: [] }); }
 });
-app.get('/api/admin/me', requireAdmin, (req, res) => { privateNoStore(res); res.json({ userId: req.userId, role: req.adminRole, githubConfigured: !!(process.env.GITHUB_TOKEN && process.env.GITHUB_REPOSITORY) }); });
+app.get('/api/admin/me', requireAdmin, (req, res) => { privateNoStore(res); res.json({ userId: req.userId, email: req.userEmail, role: req.adminRole, githubConfigured: !!(process.env.GITHUB_TOKEN && process.env.GITHUB_REPOSITORY) }); });
+app.get('/api/admin/users', requireAdmin, requireAccountAdmin, async (req, res) => {
+  privateNoStore(res);
+  const page = Math.max(1, Math.min(10000, Number.parseInt(req.query.page, 10) || 1));
+  const perPage = 50;
+  try {
+    const { data, error } = await supabase.auth.admin.listUsers({ page, perPage });
+    if (error) throw error;
+    const users = data?.users || [];
+    const ids = users.map(user => user.id);
+    let profiles = [], memberships = [];
+    if (ids.length) {
+      const [profileResult, memberResult] = await Promise.all([
+        supabase.from('profiles').select('id,email,display_name,created_at,totp_enabled').in('id', ids),
+        supabase.from('admin_members').select('user_id,role').in('user_id', ids)
+      ]);
+      if (profileResult.error) throw profileResult.error;
+      if (memberResult.error) throw memberResult.error;
+      profiles = profileResult.data || [];
+      memberships = memberResult.data || [];
+    }
+    const profileById = new Map(profiles.map(profile => [profile.id, profile]));
+    const roleById = new Map(memberships.map(member => [member.user_id, member.role]));
+    res.json({
+      page,
+      perPage,
+      hasMore: users.length === perPage,
+      users: users.map(user => {
+        const profile = profileById.get(user.id) || {};
+        return {
+          id: user.id,
+          email: user.email || profile.email || '',
+          displayName: profile.display_name || user.user_metadata?.display_name || '',
+          createdAt: user.created_at || profile.created_at || null,
+          lastSignInAt: user.last_sign_in_at || null,
+          emailConfirmedAt: user.email_confirmed_at || null,
+          bannedUntil: user.banned_until || null,
+          twoFactorEnabled: !!profile.totp_enabled,
+          role: roleById.get(user.id) || 'user'
+        };
+      })
+    });
+  } catch (error) {
+    console.error('[admin/users]', error.message);
+    res.status(500).json({ error: 'Could not load account records' });
+  }
+});
+app.get('/api/admin/users/:id/sessions', requireAdmin, requireAccountAdmin, async (req, res) => {
+  privateNoStore(res);
+  try {
+    const { data, error } = await supabase.from('sessions')
+      .select('id,client_id,device,user_agent,ip,last_active,revoked')
+      .eq('user_id', req.params.id)
+      .order('last_active', { ascending: false })
+      .limit(100);
+    if (error) throw error;
+    res.json({ sessions: data || [] });
+  } catch (error) {
+    console.error('[admin/user-sessions]', error.message);
+    res.status(500).json({ error: 'Could not load this account’s sessions' });
+  }
+});
+app.post('/api/admin/users/:id/revoke-sessions', requireAdmin, requireAccountAdmin, requireAdminWrite, async (req, res) => {
+  privateNoStore(res);
+  try {
+    const { data, error } = await supabase.from('sessions')
+      .update({ revoked: true, last_active: new Date().toISOString() })
+      .eq('user_id', req.params.id)
+      .eq('revoked', false)
+      .select('id');
+    if (error) throw error;
+    await auditAdmin(req.userId, 'user.sessions.revoke', req.params.id, { count: data?.length || 0 });
+    res.json({ ok: true, revoked: data?.length || 0 });
+  } catch (error) {
+    console.error('[admin/user-sessions/revoke]', error.message);
+    res.status(500).json({ error: 'Could not revoke this account’s sessions' });
+  }
+});
+app.put('/api/admin/users/:id/role', requireAdmin, requireAccountAdmin, async (req, res) => {
+  privateNoStore(res);
+  if (req.adminRole !== 'owner') return res.status(403).json({ error: 'Only an owner can change admin roles' });
+  const id = String(req.params.id || '');
+  const role = String(req.body?.role || 'user');
+  if (!['owner', 'admin', 'editor', 'analyst', 'user'].includes(role)) return res.status(400).json({ error: 'Choose a valid account role' });
+  try {
+    const { data: existing, error: existingError } = await supabase.from('admin_members').select('role').eq('user_id', id).maybeSingle();
+    if (existingError) throw existingError;
+    if (existing?.role === 'owner' && role !== 'owner') {
+      const { count, error } = await supabase.from('admin_members').select('user_id', { count: 'exact', head: true }).eq('role', 'owner');
+      if (error) throw error;
+      if ((count || 0) < 2) return res.status(409).json({ error: 'Keep at least one owner account.' });
+    }
+    if (role === 'user') {
+      const { error } = await supabase.from('admin_members').delete().eq('user_id', id);
+      if (error) throw error;
+    } else {
+      const { error } = await supabase.from('admin_members').upsert({ user_id: id, role }, { onConflict: 'user_id' });
+      if (error) throw error;
+    }
+    await auditAdmin(req.userId, 'user.role.update', id, { previousRole: existing?.role || 'user', role });
+    res.json({ ok: true, role });
+  } catch (error) {
+    console.error('[admin/user-role]', error.message);
+    res.status(500).json({ error: 'Could not update this account role' });
+  }
+});
+app.delete('/api/admin/users/:id', requireAdmin, requireAccountAdmin, async (req, res) => {
+  privateNoStore(res);
+  if (req.adminRole !== 'owner') return res.status(403).json({ error: 'Only an owner can delete an account' });
+  const id = String(req.params.id || '');
+  if (id === req.userId) return res.status(400).json({ error: 'You cannot delete the account you are currently using' });
+  try {
+    const { data: account, error: getError } = await supabase.auth.admin.getUserById(id);
+    if (getError) throw getError;
+    if (!account?.user) return res.status(404).json({ error: 'Account not found' });
+    const { data: membership, error: memberError } = await supabase.from('admin_members').select('role').eq('user_id', id).maybeSingle();
+    if (memberError) throw memberError;
+    if (membership?.role === 'owner') {
+      const { count, error } = await supabase.from('admin_members').select('user_id', { count: 'exact', head: true }).eq('role', 'owner');
+      if (error) throw error;
+      if ((count || 0) < 2) return res.status(409).json({ error: 'Promote another owner before deleting the last owner account.' });
+    }
+    await supabase.from('sessions').delete().eq('user_id', id);
+    const { error } = await supabase.auth.admin.deleteUser(id);
+    if (error) throw error;
+    await auditAdmin(req.userId, 'user.delete', id, { email: account.user.email || null });
+    res.json({ ok: true });
+  } catch (error) {
+    console.error('[admin/user-delete]', error.message);
+    res.status(500).json({ error: 'Could not delete this account. Check its related records and try again.' });
+  }
+});
+app.get('/api/admin/conversations', requireAdmin, requireAccountAdmin, async (req, res) => {
+  privateNoStore(res);
+  const page = Math.max(1, Math.min(10000, Number.parseInt(req.query.page, 10) || 1));
+  const perPage = 30;
+  try {
+    const start = (page - 1) * perPage;
+    const { data, error, count } = await supabase.from('conversations')
+      .select('id,user_id,title,created_at,updated_at', { count: 'exact' })
+      .order('updated_at', { ascending: false })
+      .range(start, start + perPage - 1);
+    if (error) throw error;
+    const rows = data || [], ids = [...new Set(rows.map(row => row.user_id).filter(Boolean))];
+    let profiles = [];
+    if (ids.length) {
+      const result = await supabase.from('profiles').select('id,email,display_name').in('id', ids);
+      if (result.error) throw result.error;
+      profiles = result.data || [];
+    }
+    const profileById = new Map(profiles.map(profile => [profile.id, profile]));
+    res.json({ page, perPage, total: count || 0, conversations: rows.map(row => ({ ...row, user: profileById.get(row.user_id) || null })) });
+  } catch (error) {
+    console.error('[admin/conversations]', error.message);
+    res.status(500).json({ error: 'Could not load conversations' });
+  }
+});
+app.get('/api/admin/conversations/:id/messages', requireAdmin, requireAccountAdmin, async (req, res) => {
+  privateNoStore(res);
+  const page = Math.max(1, Math.min(10000, Number.parseInt(req.query.page, 10) || 1));
+  const perPage = 100;
+  try {
+    const start = (page - 1) * perPage;
+    const { data, error, count } = await supabase.from('messages')
+      .select('*', { count: 'exact' })
+      .eq('conversation_id', req.params.id)
+      .order('created_at', { ascending: true })
+      .range(start, start + perPage - 1);
+    if (error) throw error;
+    res.json({ page, perPage, total: count || 0, messages: data || [] });
+  } catch (error) {
+    console.error('[admin/conversation-messages]', error.message);
+    res.status(500).json({ error: 'Could not load conversation messages' });
+  }
+});
+app.delete('/api/admin/conversations/:id', requireAdmin, requireAccountAdmin, requireAdminWrite, async (req, res) => {
+  privateNoStore(res);
+  try {
+    const { data: row, error: findError } = await supabase.from('conversations').select('id,user_id,title').eq('id', req.params.id).maybeSingle();
+    if (findError) throw findError;
+    if (!row) return res.status(404).json({ error: 'Conversation not found' });
+    const { error } = await supabase.from('conversations').delete().eq('id', req.params.id);
+    if (error) throw error;
+    await auditAdmin(req.userId, 'conversation.delete', String(row.id), { userId: row.user_id, title: row.title });
+    res.json({ ok: true });
+  } catch (error) {
+    console.error('[admin/conversation-delete]', error.message);
+    res.status(500).json({ error: 'Could not delete this conversation' });
+  }
+});
 app.get('/api/admin/overview', requireAdmin, async (_req, res) => {
   privateNoStore(res);
   try {
