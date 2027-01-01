@@ -1,225 +1,31 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes, viewport-fit=cover" />
-<meta name="mobile-web-app-capable" content="yes" />
-<meta name="apple-mobile-web-app-capable" content="yes" />
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-<meta name="apple-mobile-web-app-title" content="DeepRWA" />
-<meta name="format-detection" content="telephone=no" />
-<title>DeepRWA — Your AI Guide to Rwanda</title>
-<meta name="description" content="DeepRWA is the smart AI assistant for everything Rwanda — services, studies, work, travel, culture and daily life. Chat, write, learn and talk by voice in any language." />
-<meta name="theme-color" content="#000000" />
-<meta property="og:title" content="DeepRWA — Your AI Guide to Rwanda" />
-<meta property="og:description" content="Ask anything about life, study, work and travel in Rwanda. Get expert answers in your language." />
-<meta property="og:url" content="https://deeprwa.kozow.com/" />
-<meta property="og:image" content="https://deeprwa.kozow.com/gift-from-Mukiza/av.png" />
-<meta name="google-site-verification" content="8a-0N0anTCOQ8HMxXMIDzlHWXTWovfcCjmYbaIKLR5c" />
-<link rel="icon" href="/av.png" type="image/png" />
-<link rel="apple-touch-icon" href="/av.png" />
-<link rel="manifest" href="/manifest.json" />
-<link rel="preconnect" href="https://fonts.googleapis.com" />
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-<link rel="stylesheet" href="/style.css?v=4.7.0" />
-<script src="https://cdn.jsdelivr.net/npm/marked@13.0.3/marked.min.js"></script>
-<script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
-<script type="application/ld+json">
-{"@context":"https://schema.org","@type":"SoftwareApplication","name":"DeepRWA","applicationCategory":"AIApplication","operatingSystem":"Any","url":"https://deeprwa.kozow.com/","image":"https://deeprwa.kozow.com/gift-from-Mukiza/av.png","author":{"@type":"Person","name":"Emmanuel Mukiza"}}
-</script>
-  <!-- Cloudflare Web Analytics -->
-  <script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "c8eeae1ef6054a2986245b860dd69dd8"}'></script><!-- End Cloudflare Web Analytics -->
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b1020"><meta name="robots" content="noindex,nofollow">
+<title>Admin Workspace • DeepRWA</title><link rel="stylesheet" href="/admin/admin.css">
 </head>
 <body>
-<div class="app" id="app">
-
-  <aside class="sidebar" id="sidebar">
-    <div class="sidebar-top">
-      <div class="brand">
-        <img src="/av.png" alt="DeepRWA" class="brand-logo" />
-        <span class="brand-name"><span class="b-deep">Deep</span><span class="b-r">R</span><span class="b-w">W</span><span class="b-a">A</span></span>
-      </div>
-      <button class="icon-btn sidebar-collapse-btn" id="sidebarCollapseBtn" aria-label="Collapse"><i data-lucide="panel-left-close"></i></button>
-    </div>
-
-    <button class="new-chat-btn" id="newChatBtn">
-      <i data-lucide="square-pen"></i><span>New chat</span>
-    </button>
-
-    <nav class="sidebar-nav" id="sidebarNav">
-      <button class="nav-item active" data-view="chats"><i data-lucide="message-square"></i><span>Chats</span></button>
-      <button class="nav-item" data-view="files"><i data-lucide="folder"></i><span>Files</span></button>
-    </nav>
-
-    <div class="chats-multiselect-bar hidden" id="chatsMultiBar">
-      <button class="files-ms-btn" id="chatsSelectAllBtn" aria-label="Select all">
-        <i data-lucide="square"></i><span>Select all</span>
-      </button>
-      <div class="files-ms-right">
-        <button class="files-ms-btn" id="chatsPinSelectedBtn" aria-label="Pin selected" title="Pin selected">
-          <i data-lucide="pin"></i>
-        </button>
-        <button class="files-ms-btn danger" id="chatsDeleteSelectedBtn" aria-label="Delete selected">
-          <i data-lucide="trash-2"></i><span id="chatsDeleteCountLabel">Delete</span>
-        </button>
-        <button class="files-ms-btn" id="chatsCancelSelectBtn" aria-label="Cancel">
-          <i data-lucide="x"></i>
-        </button>
-      </div>
-    </div>
-
-    <div class="files-multiselect-bar hidden" id="filesMultiBar">
-      <button class="files-ms-btn" id="filesSelectAllBtn" aria-label="Select all">
-        <i data-lucide="square"></i><span>Select all</span>
-      </button>
-      <div class="files-ms-right">
-        <button class="files-ms-btn danger" id="filesDeleteSelectedBtn" aria-label="Delete selected">
-          <i data-lucide="trash-2"></i><span id="filesDeleteCountLabel">Delete</span>
-        </button>
-        <button class="files-ms-btn" id="filesCancelSelectBtn" aria-label="Cancel">
-          <i data-lucide="x"></i>
-        </button>
-      </div>
-    </div>
-
-    <div class="sidebar-content" id="sidebarContent"></div>
-
-    <div class="sidebar-footer" id="sidebarFooter">
-      <button class="auth-btn" id="authBtn"><i data-lucide="log-in"></i><span>Log in</span></button>
-    </div>
-  </aside>
-
-  <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
-
-  <main class="main">
-    <header class="topbar">
-      <button class="icon-btn menu-btn" id="menuBtn" aria-label="Menu"><i data-lucide="menu"></i></button>
-      <button class="icon-btn expand-btn hidden" id="expandBtn" aria-label="Expand"><i data-lucide="panel-left-open"></i></button>
-      <div class="topbar-brand">
-        <img src="/av.png" alt="DeepRWA" class="topbar-logo" />
-        <span class="brand-name"><span class="b-deep">Deep</span><span class="b-r">R</span><span class="b-w">W</span><span class="b-a">A</span></span>
-      </div>
-      <button class="topbar-getapp" id="topGetAppBtn" aria-label="Get the app" title="Get the app"><i data-lucide="download"></i><span>Get app</span></button>
-    </header>
-
-    <div id="chat" class="chat" aria-live="polite"></div>
-
-    <div class="composer" id="composerWrap">
-      <div class="file-previews" id="filePreviews" hidden></div>
-      <form class="composer-inner" id="composer">
-        <button type="button" class="attach-btn" id="attachBtn" aria-label="Attach"><i data-lucide="paperclip"></i></button>
-        <input type="file" id="fileInput" multiple hidden accept="image/*,application/pdf,text/*,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.md,.csv,.json" />
-        <textarea id="input" rows="1" placeholder="Ask DeepRWA anything…" autocomplete="off" autocorrect="off" autocapitalize="sentences" spellcheck="false" enterkeyhint="send"></textarea>
-        <div class="voice-status hidden" id="voiceStatus" aria-live="polite">
-          <span class="voice-indicator"><span class="voice-dot"></span><span class="voice-dot"></span><span class="voice-dot"></span></span>
-          <span class="voice-label" id="voiceLabel">Listening…</span>
-        </div>
-        <button type="button" class="mic-btn" id="micBtn" aria-label="Dictate" title="Dictate"><i data-lucide="mic"></i></button>
-        <button type="button" class="send-btn" id="sendBtn" aria-label="Send" title="Send">
-  <i data-lucide="arrow-up" class="icon-send"></i>
-  <i data-lucide="square" class="icon-stop hidden"></i>
-  <svg class="icon-voice hidden" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M2 10v4"/>
-    <path d="M6 6v12"/>
-    <path d="M10 3v18"/>
-    <path d="M14 8v8"/>
-    <path d="M18 5v14"/>
-    <path d="M22 11v2"/>
-  </svg>
-  <i data-lucide="x" class="icon-exit hidden"></i>
-</button>
-      </form>
-      <p class="composer-disclaimer">DeepRWA — Check important information.</p>
-    </div>
-  </main>
-</div>
-
-<div class="modal-backdrop hidden" id="authModal">
-  <div class="modal">
-    <button class="modal-close" id="authModalClose"><i data-lucide="x"></i></button>
-    <div class="modal-body" id="authModalBody"></div>
-  </div>
-</div>
-
-<div class="modal-backdrop hidden" id="profileModal">
-  <div class="modal">
-    <button class="modal-close" id="profileModalClose"><i data-lucide="x"></i></button>
-    <div class="modal-body" id="profileModalBody"></div>
-  </div>
-</div>
-
-<div class="modal-backdrop hidden" id="settingsModal">
-  <div class="modal modal-settings">
-    <button class="modal-close" id="settingsModalClose"><i data-lucide="x"></i></button>
-    <div class="settings-layout">
-      <nav class="settings-sidebar" id="settingsSidebar">
-        <button class="settings-tab active" data-tab="account"><i data-lucide="settings"></i><span>Account</span></button>
-        <button class="settings-tab" data-tab="security"><i data-lucide="shield"></i><span>Security</span></button>
-        <button class="settings-tab" data-tab="sessions"><i data-lucide="monitor"></i><span>Sessions</span></button>
-      </nav>
-      <div class="settings-content" id="settingsContent"></div>
-    </div>
-  </div>
-</div>
-
-<div class="dropdown hidden" id="accountDropdown">
-  <button data-action="profile"><i data-lucide="user"></i><span>Profile</span></button>
-  <button data-action="settings"><i data-lucide="settings"></i><span>Settings</span></button>
-  <button data-action="admin"><i data-lucide="layout-dashboard"></i><span>Admin workspace</span></button>
-  <button data-action="getapp"><i data-lucide="download"></i><span>Get app</span></button>
-  <div class="dropdown-divider"></div>
-  <button data-action="logout" class="danger"><i data-lucide="log-out"></i><span>Log out</span></button>
-</div>
-
-<div class="modal-backdrop hidden" id="shareModal">
-  <div class="modal">
-    <button class="modal-close" id="shareModalClose"><i data-lucide="x"></i></button>
-    <div class="modal-body">
-      <h3>Share</h3>
-      <p class="modal-sub">Anyone with this link can view the content.</p>
-      <div class="share-link-row">
-        <input type="text" id="shareLinkInput" readonly />
-        <button class="btn-primary" id="copyShareLink">Copy</button>
-      </div>
-    </div>
-  </div>
-</div>
-
-<div class="modal-backdrop hidden" id="renameModal">
-  <div class="modal">
-    <button class="modal-close" id="renameModalClose"><i data-lucide="x"></i></button>
-    <div class="modal-body">
-      <h3>Rename chat</h3>
-      <input type="text" id="renameInput" class="modal-input" />
-      <button class="btn-primary" id="renameSubmit">Save</button>
-    </div>
-  </div>
-</div>
-
-<div class="modal-backdrop hidden" id="confirmModal">
-  <div class="modal">
-    <div class="modal-body">
-      <h3 id="confirmTitle">Are you sure?</h3>
-      <p class="modal-sub" id="confirmText"></p>
-      <div class="modal-actions">
-        <button class="btn-secondary" id="confirmCancel">Cancel</button>
-        <button class="btn-danger" id="confirmOk">Confirm</button>
-      </div>
-    </div>
-  </div>
-</div>
-
-<div class="modal-backdrop hidden" id="fileViewModal">
-  <div class="modal modal-file-view">
-    <button class="modal-close" id="fileViewModalClose"><i data-lucide="x"></i></button>
-    <div class="file-view-body" id="fileViewBody"></div>
-  </div>
-</div>
-
-<div class="toast-container" id="toastContainer"></div>
-
-<script src="/main.js?v=4.7.0"></script>
-<script src="/admin/announcements.js" defer></script>
-</body>
-</html>
+<div class="ambient" aria-hidden="true"></div>
+<header class="top"><a class="brand" href="/" aria-label="DeepRWA home"><span class="brand-mark"><img src="/av.png" alt=""></span><span>DeepRWA <small>ADMIN WORKSPACE</small></span></a><div class="top-actions"><span id="identity" class="identity">Checking access…</span><button id="refresh" class="quiet" type="button">Refresh data</button><a href="/" class="quiet link">Back to app</a></div></header>
+<main id="app" class="wrap" hidden>
+<section class="hero"><div><p class="eyebrow">PRIVATE CONTROL ROOM</p><h1>Good to see you.</h1><p>Manage the gift experience, review app activity, and publish clear updates from one place.</p></div><span class="status" id="health">Secure session · auto refresh every 60 sec</span></section>
+<nav class="tabs" aria-label="Admin sections"><button class="tab active" data-view="home">Overview</button><button class="tab" data-view="users">Users</button><button class="tab" data-view="conversations">Conversations</button><button class="tab" data-view="gifts">Gift Studio</button><button class="tab" data-view="announcements">Announcements</button><button class="tab" data-view="activity">Activity</button></nav>
+<section id="view-home" class="view"><div class="metrics" id="metrics"></div><div class="columns"><article class="card"><div class="card-head"><div><p class="eyebrow">YOUR WORKSPACE</p><h2>Choose an area</h2></div></div><div class="choice-grid"><button class="choice" data-view="gifts"><span class="choice-icon">🎁</span><strong>Gift Studio</strong><small>Recipients, messages, photos, themes and publishing</small><b>Open studio →</b></button><button class="choice" data-view="activity"><span class="choice-icon">◈</span><strong>DeepRWA Operations</strong><small>Usage snapshots, accounts and service activity</small><b>View activity →</b></button><button class="choice" data-view="announcements"><span class="choice-icon">◉</span><strong>Announcements</strong><small>Post an update or security notice in the app and gift</small><b>Write an update →</b></button></div></article><article class="card"><div class="card-head"><div><p class="eyebrow">PUBLISHING</p><h2>How changes go live</h2></div></div><ol class="steps"><li><span>1</span><div><b>Save a draft</b><small>Review the recipient and preview before it is public.</small></div></li><li><span>2</span><div><b>Publish</b><small>Gift pages load published settings and announce a new revision.</small></div></li><li><span>3</span><div><b>Code changes</b><small>New model types still need a code deployment. Existing presets are editable here.</small></div></li></ol><a class="inline-link" href="/gift-from-Mukiza/" target="_blank" rel="noopener">Open the live gift page ↗</a></article></div></section>
+<section id="view-gifts" class="view" hidden><div class="section-heading"><div><p class="eyebrow">GIFT STUDIO</p><h2>People and experiences</h2><p>Existing experiences stay as they are until you save an override. New records use the shared 3D presets.</p></div><button id="newGift" class="primary" type="button">＋ Add person</button></div><div class="gift-layout"><div class="card gift-list-card"><div class="list-tools"><input id="giftSearch" type="search" placeholder="Find a person…" aria-label="Find a person"><select id="giftFilter" aria-label="Filter gifts"><option value="all">All records</option><option value="published">Published overrides</option><option value="draft">Drafts</option></select></div><div id="giftList" class="gift-list"></div></div><div id="giftEditor" class="card editor empty"><div class="empty-icon">✧</div><h3>Select a recipient</h3><p>Choose a person or create a new gift profile.</p></div></div></section>
+<section id="view-announcements" class="view" hidden><div class="section-heading"><div><p class="eyebrow">COMMUNICATION</p><h2>Announcements</h2><p>Publish a dated notice into the app and/or gift experience.</p></div></div><div class="columns announcement-columns"><form id="announcementForm" class="card form-card"><label>Title<input name="title" maxlength="140" required placeholder="A clear update title"></label><label>Message<textarea name="body" rows="5" maxlength="3000" required placeholder="What should visitors know?"></textarea></label><div class="form-row"><label>Show in<select name="audience"><option value="both">DeepRWA and gifts</option><option value="app">DeepRWA app</option><option value="gift">Gift experience</option></select></label><label>Type<select name="severity"><option value="info">Information</option><option value="success">Update</option><option value="warning">Service notice</option><option value="security">Security</option></select></label></div><label class="check"><input name="published" type="checkbox" checked> Publish now</label><button class="primary" type="submit">Publish announcement</button><p id="announcementResult" class="result" aria-live="polite"></p><div class="github-box"><b>GitHub release notes</b><p>App announcements publish on the site. A GitHub Release needs a repository token configured privately on the server; it will stay unavailable until configured.</p><div class="form-row"><label>Release tag<input id="releaseTag" placeholder="2027.01.01-update"></label><label>Release title<input id="releaseTitle" placeholder="New year gift updates"></label></div><div class="editor-actions"><button id="githubDraft" type="button" class="secondary">Copy release-note draft</button><button id="githubPublish" type="button" class="secondary" disabled>Publish GitHub release</button></div><p id="githubStatus" class="result" aria-live="polite"></p></div></form><article class="card"><p class="eyebrow">LIVE FEED</p><h3>Recent announcements</h3><div id="announcementList" class="announcement-list"></div></article></div></section>
+<section id="view-activity" class="view" hidden><div class="section-heading"><div><p class="eyebrow">OPERATIONS</p><h2>Activity and progress</h2><p>Aggregate counts from existing DeepRWA tables and privacy-light gift events.</p></div><button class="secondary" data-refresh type="button">Update snapshot</button></div><div id="activityMetrics" class="metrics"></div><div class="columns"><article class="card"><p class="eyebrow">GIFT EXPERIENCE</p><h3>Recent events</h3><div id="eventList" class="event-list"></div></article><article class="card"><p class="eyebrow">ADMIN AUDIT</p><h3>Recent changes</h3><div id="auditList" class="event-list"></div><p class="muted">Counts show registered profiles, conversations and sessions. Gift events store only recipient key, event kind and time—not names typed by visitors or message contents.</p></article></div></section>
+<section id="view-users" class="view" hidden>
+ <div class="section-heading"><div><p class="eyebrow">ACCOUNT MANAGEMENT</p><h2>Users and access</h2><p>Review account status, admin roles and active device sessions. Session revocation takes effect on the user’s next protected request.</p></div><button class="secondary" id="usersRefresh" type="button">↻ Refresh users</button></div>
+ <div class="control-layout"><article class="card"><div class="list-tools"><input id="userSearch" type="search" placeholder="Search this page by name or email" aria-label="Search users"><span id="usersPageLabel" class="muted">Page 1</span></div><div id="userList" class="admin-list" aria-live="polite"></div><div class="page-actions"><button id="usersPrev" class="secondary" type="button">← Previous</button><button id="usersNext" class="secondary" type="button">Next →</button></div></article><article id="userDetail" class="card detail-card"><div class="empty-icon">◉</div><h3>Select an account</h3><p class="muted">Account details and available controls will appear here.</p></article></div>
+</section>
+<section id="view-conversations" class="view" hidden>
+ <div class="section-heading"><div><p class="eyebrow">APP CONTENT</p><h2>Conversations</h2><p>Review saved chats and their messages. Lists are paginated to keep the workspace responsive.</p></div><button class="secondary" id="conversationsRefresh" type="button">↻ Refresh chats</button></div>
+ <div class="control-layout conversation-layout"><article class="card"><div class="list-tools"><input id="conversationSearch" type="search" placeholder="Search this page by title or account" aria-label="Search conversations"><span id="conversationsPageLabel" class="muted">Page 1</span></div><div id="conversationList" class="admin-list" aria-live="polite"></div><div class="page-actions"><button id="conversationsPrev" class="secondary" type="button">← Previous</button><button id="conversationsNext" class="secondary" type="button">Next →</button></div></article><article id="conversationDetail" class="card detail-card"><div class="empty-icon">◈</div><h3>Select a conversation</h3><p class="muted">Messages and stored attachments will appear here.</p></article></div>
+</section>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+</main>
+<section id="gate" class="gate"><div class="gate-card"><span class="brand-mark large"><img src="/av.png" alt=""></span><p class="eyebrow">ADMIN ACCESS</p><h1>Sign in to continue</h1><p id="gateMessage">This workspace uses your existing DeepRWA account. An owner must first add your account to the admin list in Supabase.</p><a class="primary link-button" href="/">Go to DeepRWA sign in</a><button id="retry" class="secondary" type="button">Check access again</button></div></section>
+<script src="/admin/admin.js" defer></script>
+<script src="/admin/control-center.js" defer></script>
+</body></html>
