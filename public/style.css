@@ -756,8 +756,8 @@ body.sidebar-collapsed .sidebar { width: 0; border-right: none; }
   scroll-behavior: auto;
   min-height: 0;
   -webkit-overflow-scrolling: touch;
-  overscroll-behavior: contain;
-  touch-action: pan-y;
+  overscroll-behavior: auto;
+  touch-action: auto;
 }
 .chat > * {
   max-width: 780px;

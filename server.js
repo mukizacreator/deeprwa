@@ -410,7 +410,7 @@ Reply in the language the user writes in: Kinyarwanda, English, French, Kiswahil
 - Keep explanations natural, friendly and brief. Do not claim to know which recipients have visited the gift, what they entered, or any private information about them. Do not invent additional details about Mukiza or the recipients.
 
 # Images and files
-- This app can generate images of Rwanda's world (its places, people, culture, wildlife, food, products and ideas). When the user asks you to create, draw or generate a picture, the app handles it automatically. If they ask whether you can make images, say yes and invite them to describe what they want.
+- This app can generate images of general subjects, including people, objects, products, ideas and places. Keep the DeepRWA guide identity in normal conversation; do not force an image into a Rwanda setting unless the user asks for Rwanda or the subject clearly calls for it. When the user asks you to create, draw or generate a picture, the app handles it automatically. If they ask whether you can make images, say yes and invite them to describe what they want.
 - When files or images are attached (notes, homework, documents, photos), read them carefully and help, in Rwanda's context.`;
 
 const VOICE_ADDENDUM = `
@@ -422,8 +422,18 @@ The user is talking to you by voice and your reply will be read aloud.
 - Their words come from speech recognition and may contain mistakes or no punctuation, so interpret them sensibly.
 - If the user interrupts you or says things like "stop", "wait" or "no, I mean…", simply acknowledge and follow their new direction.`;
 
-function buildSystemPrompt({ voice = false } = {}) {
-  return `${BASE_SYSTEM_PROMPT}\n\n# Current date and time\n${kigaliNow()} (Kigali time, CAT / UTC+2).${voice ? VOICE_ADDENDUM : ''}`;
+async function currentSystemPromptText() {
+  if (!supabase) return BASE_SYSTEM_PROMPT;
+  const { data, error } = await supabase.from('deeprwa_system_prompt').select('prompt_text').eq('id', 1).maybeSingle();
+  if (error) {
+    if (error.code === '42P01' || error.code === 'PGRST205' || /deeprwa_system_prompt|schema cache/i.test(String(error.message || ''))) return BASE_SYSTEM_PROMPT;
+    throw error;
+  }
+  return typeof data?.prompt_text === 'string' && data.prompt_text.trim() ? data.prompt_text : BASE_SYSTEM_PROMPT;
+}
+async function buildSystemPrompt({ voice = false } = {}) {
+  const prompt = await currentSystemPromptText();
+  return `${prompt}\n\n# Current date and time\n${kigaliNow()} (Kigali time, CAT / UTC+2).${voice ? VOICE_ADDENDUM : ''}`;
 }
 
 // ============ GREETINGS & IDENTITY ============
@@ -466,19 +476,19 @@ function isIdentityQuestion(t) {
 // ============ IMAGE GENERATION ============
 const RWANDA_IMAGE_KEYWORDS = [
   'rwanda','rwandan','rwandese','kigali','kinyarwanda','umuganda','imigongo','agaseke','inkomane',
-  'kivu','nyungwe','akagera','virunga','karisimbi','bisoke','muhabura','sabyinyo','gahinga',
+  'lake kivu','nyungwe','akagera','virunga','karisimbi','bisoke','muhabura','sabyinyo','gahinga',
   'nyamirambo','kimironko','kacyiru','gasabo','kicukiro','remera','nyarutarama','kagugu',
   'musanze','ruhengeri','gisenyi','rubavu','rusizi','cyangugu','karongi','kibuye',
   'nyanza','nyamagabe','huye','butare','rwamagana','kayonza','nyagatare','kirehe','ngoma','bugesera','gicumbi','ruhango','kamonyi','rutsiro','nyabihu','nyamasheke',
-  'gorilla','gorillas','intore','inkotanyi','amahoro','umurava','igihango',
+  'intore','inkotanyi','amahoro','umurava','igihango',
   'thousand hills','land of a thousand hills','imisozi igihumbi',
   'kagame','rudahigwa','kigeli','mutara','habyarimana','bizimungu','sebarenzi',
   'kinyarwanda dance','intore dance','rwandan coffee','rwandan tea','rwandan food','rwandan culture',
   'kigali convention centre','kigali arena','amahoro stadium','nyabarongo','akanyaru','rukari','mukungwa',
   'lake kivu','lake muhazi','lake burera','lake ruhondo','twin lakes','lake ihema','lake shakani',
   'imbabazi','igishanga','umuvumu','igiti','akarima',
-  'coffee farm','tea plantation','maize field','banana plantation','dairy cow','rwandan cow','ankole','inyambo',
-  'volcanoes national park','nyungwe forest','akagera national park','mountains','hills',
+  'rwandan coffee farm','rwandan tea plantation','rwandan maize field','rwandan banana plantation','rwandan dairy cow','rwandan cow','ankole','inyambo',
+  'volcanoes national park','nyungwe forest','akagera national park',
   'umuganda day','umuganda work','rwandan village','rwandan school','rwandan market',
   'kigali city','nyamirambo','kigali skyline','amahoro','kigali hills'
 ];
@@ -534,8 +544,8 @@ async function generateImageWithCloudflare(prompt) {
   const apiToken = process.env.CF_API_TOKEN || process.env.CLOUDFLARE_API_TOKEN;
   if (!accountId || !apiToken) throw new Error('Cloudflare credentials missing');
   const url = `https://api.cloudflare.com/client/v4/accounts/${accountId}/ai/run/@cf/black-forest-labs/flux-1-schnell`;
-  // Scenes with people or places are set in Rwanda by default (Rwanda is DeepRWA's world).
-  const enhanced = (keywordRwandaImageCheck(prompt) || RWANDA_SCENE_RE.test(prompt))
+  // Add Rwanda-specific scene details only when the user explicitly asks for Rwanda.
+  const enhanced = keywordRwandaImageCheck(prompt)
     ? `${prompt}, set in Rwanda, East Africa, authentic Rwandan people, places and details, photorealistic, natural lighting, high detail, no text, no watermark`
     : `${prompt}, high quality, highly detailed, professional composition and lighting, no watermark`;
   const ctrl = new AbortController();
@@ -579,14 +589,10 @@ async function generateImage(prompt) {
 // Any subject can be drawn now; only clearly unsafe requests are blocked.
 const BLOCKED_IMAGE_RE = /\b(nude|nudes|naked|nsfw|porn|porno|pornographic|sex|sexual|sexy|erotic|explicit|genitals?|topless|lingerie|gore|gory|beheading|decapitat\w*|dismember\w*|mutilat\w*|corpse|dead bodies|massacre|swastika|child abuse|loli)\b/i;
 
-// Images of specific foreign countries, cities, landmarks or leaders are outside
-// DeepRWA's world unless the request also involves Rwanda.
-const FOREIGN_IMAGE_RE = /\b(kenya|nairobi|mombasa|uganda|kampala|tanzania|dar es salaam|zanzibar|burundi|bujumbura|congo|drc|kinshasa|ethiopia|addis ababa|nigeria|lagos|abuja|ghana|accra|south africa|johannesburg|cape town|egypt|cairo|pyramids?|morocco|algeria|tunisia|senegal|somalia|sudan|zambia|zimbabwe|malawi|mozambique|angola|cameroon|united states|america|usa|new york|washington|los angeles|statue of liberty|white house|canada|toronto|mexico|brazil|rio de janeiro|argentina|united kingdom|england|britain|london|big ben|scotland|ireland|france|paris|eiffel tower|germany|berlin|italy|rome|colosseum|venice|spain|madrid|barcelona|portugal|lisbon|netherlands|amsterdam|belgium|brussels|switzerland|russia|moscow|kremlin|ukraine|poland|turkey|istanbul|greece|athens|china|beijing|shanghai|great wall|japan|tokyo|mount fuji|korea|seoul|india|delhi|mumbai|taj mahal|pakistan|dubai|uae|burj khalifa|saudi arabia|mecca|qatar|israel|iran|iraq|australia|sydney|new zealand|indonesia|bali|thailand|bangkok|vietnam|philippines|singapore|trump|biden|obama|putin|macron|xi jinping|ruto|museveni)\b/i;
-const RWANDA_SCENE_RE = /\b(people|person|man|woman|men|women|child|children|kid|kids|girl|boy|family|student|students|school|classroom|teacher|farmer|farm|market|street|road|city|town|village|house|home|landscape|hills?|mountains?|lake|forest|wedding|dance|dancers|church|office|hospital|bus|moto|motorcycle|restaurant|food|coffee|tea|cows?|cattle|gorillas?)\b/i;
-
+// Keep image creation useful for general subjects. Rwanda-specific requests get
+// Rwanda context in the provider prompt; generic subjects stay location-neutral.
 async function classifyImageIntent(userText) {
   if (BLOCKED_IMAGE_RE.test(String(userText || ''))) return { action: 'blocked' };
-  if (FOREIGN_IMAGE_RE.test(String(userText || '')) && !keywordRwandaImageCheck(userText)) return { action: 'offtopic' };
   const prompt = extractImagePrompt(userText);
   if (!prompt || prompt.replace(/[^\p{L}\p{N}]/gu, '').length < 2) return { action: 'clarify' };
   return { action: 'generate', prompt };
@@ -1951,7 +1957,10 @@ async function streamChatResponse(res, { messages, conversationId, attachments, 
 
   // ----- Text / vision answer, streamed live -----
   const opts = { voice: !!voice, maxTokens: voice ? 800 : 4096 };
-  const full = [{ role: 'system', content: buildSystemPrompt({ voice }) }, ...history];
+  let systemPrompt;
+  try { systemPrompt = await buildSystemPrompt({ voice }); }
+  catch (error) { console.error('[system-prompt] load failed:', error.message); send({ text: 'DeepRWA could not load its current instructions. Please try again shortly.' }); return done(); }
+  const full = [{ role: 'system', content: systemPrompt }, ...history];
   let result = null;
 
   if (attachments && attachments.length) {
@@ -2109,16 +2118,21 @@ async function bumpGiftRevision(actor) {
 }
 app.get('/api/gifts/public', async (_req, res) => {
   privateNoStore(res);
-  if (!supabase) return res.json({ revision: 1, updatedAt: null, recipients: {} });
+  if (!supabase) return res.json({ revision: 1, updatedAt: null, recipients: {}, deletedRecipients: [] });
   try {
-    const [{ data: rows, error: giftsError }, { data: state, error: stateError }] = await Promise.all([
+    const [{ data: rows, error: giftsError }, { data: state, error: stateError }, { data: excluded, error: excludedError }] = await Promise.all([
       supabase.from('gift_recipients').select('id,display_name,config,published_config').eq('published', true).eq('archived', false),
-      supabase.from('gift_state').select('revision,updated_at').eq('id', 1).maybeSingle()
+      supabase.from('gift_state').select('revision,updated_at').eq('id', 1).maybeSingle(),
+      supabase.from('gift_recipient_exclusions').select('recipient_id')
     ]);
     if (giftsError) throw giftsError;
     if (stateError) throw stateError;
+    if (excludedError) throw excludedError;
     const recipients = Object.fromEntries((rows || []).map(r => [r.id, r.published_config || r.config]));
-    res.json({ revision: Number(state?.revision || 1), updatedAt: state?.updated_at || null, recipients });
+    const deletedIds = (excluded || []).map(row => row.recipient_id);
+    for (const id of deletedIds) delete recipients[id];
+    const deletedRecipients = deletedIds.filter(id => BUILT_IN_GIFT_RECIPIENTS[id]).map(id => ({ id, name: BUILT_IN_GIFT_RECIPIENTS[id].name || id }));
+    res.json({ revision: Number(state?.revision || 1), updatedAt: state?.updated_at || null, recipients, deletedRecipients });
   } catch (error) { console.error('[gifts/public]', error.message); res.status(503).json({ error: 'Gift settings are temporarily unavailable' }); }
 });
 app.post('/api/gifts/events', async (req, res) => {
@@ -2177,6 +2191,34 @@ app.get('/api/announcements/active', async (req, res) => {
   } catch (error) { console.warn('[announcements/public]', error.message); res.json({ announcements: [] }); }
 });
 app.get('/api/admin/me', requireAdmin, (req, res) => { privateNoStore(res); res.json({ userId: req.userId, email: req.userEmail, role: req.adminRole, githubConfigured: !!(process.env.GITHUB_TOKEN && process.env.GITHUB_REPOSITORY) }); });
+app.get('/api/admin/system-prompt', requireAdmin, requireAccountAdmin, async (_req, res) => {
+  privateNoStore(res);
+  try {
+    const { data, error } = await supabase.from('deeprwa_system_prompt').select('prompt_text,updated_at').eq('id', 1).maybeSingle();
+    if (error) throw error;
+    res.json({ prompt: data?.prompt_text || BASE_SYSTEM_PROMPT, defaultPrompt: BASE_SYSTEM_PROMPT, updatedAt: data?.updated_at || null, isOverride: !!data });
+  } catch (error) {
+    console.error('[admin/system-prompt/load]', error.message);
+    const missing = error.code === '42P01' || error.code === 'PGRST205' || /deeprwa_system_prompt|schema cache|does not exist/i.test(String(error.message || ''));
+    res.status(missing ? 503 : 500).json({ error: missing ? 'System prompt storage is not installed. Run supabase/migrations/202701030003_admin_system_prompt.sql in Supabase SQL Editor.' : 'Could not load the DeepRWA system prompt' });
+  }
+});
+app.put('/api/admin/system-prompt', requireAdmin, requireAccountAdmin, requireAdminWrite, async (req, res) => {
+  privateNoStore(res);
+  const prompt = typeof req.body?.prompt === 'string' ? req.body.prompt.trim() : '';
+  if (!prompt || prompt.length > 40000) return res.status(400).json({ error: 'System prompt must contain 1 to 40,000 characters' });
+  try {
+    const { data, error } = await supabase.from('deeprwa_system_prompt').upsert({ id: 1, prompt_text: prompt, updated_by: req.userId, updated_at: new Date().toISOString() }).select('prompt_text,updated_at').single();
+    if (error) throw error;
+    if (data?.prompt_text !== prompt) throw new Error('Saved system prompt does not match the submitted text');
+    await auditAdmin(req.userId, 'system_prompt.update', 'deep-rwa', { characters: prompt.length });
+    res.json({ ok: true, prompt: data.prompt_text, updatedAt: data.updated_at });
+  } catch (error) {
+    console.error('[admin/system-prompt/save]', error.message);
+    const missing = error.code === '42P01' || error.code === 'PGRST205' || /deeprwa_system_prompt|schema cache|does not exist/i.test(String(error.message || ''));
+    res.status(missing ? 503 : 500).json({ error: missing ? 'System prompt storage is not installed. Run supabase/migrations/202701030003_admin_system_prompt.sql in Supabase SQL Editor.' : 'Could not save the DeepRWA system prompt' });
+  }
+});
 app.get('/api/admin/users', requireAdmin, requireAccountAdmin, async (req, res) => {
   privateNoStore(res);
   const page = Math.max(1, Math.min(10000, Number.parseInt(req.query.page, 10) || 1));
@@ -2469,7 +2511,7 @@ app.post('/api/admin/announcement-photo', requireAdmin, requireAdminWrite, async
 });
 app.get('/api/admin/gifts', requireAdmin, async (_req, res) => {
   privateNoStore(res);
-  try { const { data, error } = await supabase.from('gift_recipients').select('*').order('display_name'); if (error) throw error; res.json({ records: data || [] }); }
+  try { const [gifts, exclusions] = await Promise.all([supabase.from('gift_recipients').select('*').order('display_name'), supabase.from('gift_recipient_exclusions').select('recipient_id')]); if (gifts.error) throw gifts.error; if (exclusions.error) throw exclusions.error; res.json({ records: gifts.data || [], deletedBuiltInIds: (exclusions.data || []).map(row => row.recipient_id).filter(id => !!BUILT_IN_GIFT_RECIPIENTS[id]) }); }
   catch (error) { res.status(500).json({ error: 'Could not load gift records. Run the admin database migration first.' }); }
 });
 app.put('/api/admin/gifts/:id', requireAdmin, requireAdminWrite, async (req, res) => {
@@ -2478,7 +2520,10 @@ app.put('/api/admin/gifts/:id', requireAdmin, requireAdminWrite, async (req, res
   if (!GIFT_ID_RE.test(id) || !displayName || displayName.length > 80 || !config) return res.status(400).json({ error: 'Recipient key, display name, or settings are invalid' });
   try {
     const normalizedName = normalizeGiftName(displayName);
-    const builtInDuplicate = Object.entries(BUILT_IN_GIFT_RECIPIENTS).find(([key, recipient]) => key !== id && normalizeGiftName(recipient?.name) === normalizedName);
+    const { data: exclusions, error: exclusionsError } = await supabase.from('gift_recipient_exclusions').select('recipient_id');
+    if (exclusionsError) throw exclusionsError;
+    const deletedBuiltInIds = new Set((exclusions || []).map(row => row.recipient_id));
+    const builtInDuplicate = Object.entries(BUILT_IN_GIFT_RECIPIENTS).find(([key, recipient]) => key !== id && !deletedBuiltInIds.has(key) && normalizeGiftName(recipient?.name) === normalizedName);
     if (builtInDuplicate) return res.status(409).json({ error: `That display name is already reserved by the built-in gift for ${builtInDuplicate[1].name}` });
     const { data: nameMatches, error: nameError } = await supabase.from('gift_recipients').select('id,display_name').eq('archived', false).neq('id', id).limit(1000);
     if (nameError) throw nameError;
@@ -2501,6 +2546,7 @@ app.post('/api/admin/gifts/:id/publish', requireAdmin, requireAdminWrite, async 
     const { data: row, error: findError } = await supabase.from('gift_recipients').select('id,display_name,config').eq('id', id).maybeSingle();
     if (findError) throw findError; if (!row) return res.status(404).json({ error: 'Save this recipient before publishing' });
     const { error } = await supabase.from('gift_recipients').update({ published: true, published_config: row.config, archived: false, updated_by: req.userId, updated_at: new Date().toISOString() }).eq('id', id); if (error) throw error;
+    const { error: exclusionError } = await supabase.from('gift_recipient_exclusions').delete().eq('recipient_id', id); if (exclusionError) throw exclusionError;
     await supabase.from('gift_revisions').insert({ recipient_id: id, display_name: row.display_name, config: row.config, action: 'publish', actor: req.userId });
     const revision = await bumpGiftRevision(req.userId); await auditAdmin(req.userId, 'gift.publish', id, { revision });
     res.json({ ok: true, revision });
@@ -2523,14 +2569,14 @@ app.post('/api/admin/gifts/:id/restore/:revision', requireAdmin, requireAdminWri
     await auditAdmin(req.userId, 'gift.restore', id, { sourceRevision: revision }); res.json({ ok: true });
   } catch (error) { res.status(500).json({ error: 'Could not restore this version' }); }
 });
-app.delete('/api/admin/gifts/:id', requireAdmin, requireAdminWrite, async (req, res) => {
+app.delete('/api/admin/gifts/:id/discard', requireAdmin, requireAdminWrite, async (req, res) => {
   privateNoStore(res); const id = String(req.params.id || '').toLowerCase();
   if (!GIFT_ID_RE.test(id)) return res.status(400).json({ error: 'Invalid recipient key' });
   try {
     const { data: row, error: findError } = await supabase.from('gift_recipients').select('display_name,config,published').eq('id', id).eq('archived', false).maybeSingle();
     if (findError) throw findError;
-    if (!row) return res.status(404).json({ error: 'Draft not found' });
-    if (row.published) return res.status(409).json({ error: 'This gift is published. Archive the published override instead.' });
+    if (!row) return res.status(404).json({ error: 'Active gift draft not found' });
+    if (row.published) return res.status(409).json({ error: 'Published overrides must be archived or deleted instead' });
     const { error } = await supabase.from('gift_recipients').update({ archived: true, updated_by: req.userId, updated_at: new Date().toISOString() }).eq('id', id);
     if (error) throw error;
     const { error: revisionError } = await supabase.from('gift_revisions').insert({ recipient_id: id, display_name: row.display_name, config: row.config, action: 'draft.discard', actor: req.userId });
@@ -2538,6 +2584,29 @@ app.delete('/api/admin/gifts/:id', requireAdmin, requireAdminWrite, async (req, 
     await auditAdmin(req.userId, 'gift.draft.discard', id, { displayName: row.display_name });
     res.json({ ok: true });
   } catch (error) { console.error('[admin/gifts/discard]', error.message); res.status(500).json({ error: 'Could not discard this gift draft' }); }
+});
+app.delete('/api/admin/gifts/:id', requireAdmin, requireAdminWrite, async (req, res) => {
+  privateNoStore(res); const id = String(req.params.id || '').toLowerCase();
+  if (!GIFT_ID_RE.test(id)) return res.status(400).json({ error: 'Invalid recipient key' });
+  try {
+    const builtIn = BUILT_IN_GIFT_RECIPIENTS[id];
+    const { data: row, error: findError } = await supabase.from('gift_recipients').select('display_name,config,published').eq('id', id).maybeSingle();
+    if (findError) throw findError;
+    if (!row && !builtIn) return res.status(404).json({ error: 'Gift person not found' });
+    if (builtIn) {
+      const { error } = await supabase.from('gift_recipient_exclusions').upsert({ recipient_id: id, deleted_by: req.userId, deleted_at: new Date().toISOString() });
+      if (error) throw error;
+    }
+    if (row) {
+      const { error: revisionError } = await supabase.from('gift_revisions').insert({ recipient_id: id, display_name: row.display_name, config: row.config, action: 'delete', actor: req.userId });
+      if (revisionError) throw revisionError;
+      const { error } = await supabase.from('gift_recipients').delete().eq('id', id);
+      if (error) throw error;
+    }
+    const revision = builtIn || row?.published ? await bumpGiftRevision(req.userId) : null;
+    await auditAdmin(req.userId, 'gift.person.delete', id, { builtIn: !!builtIn, published: !!row?.published, displayName: row?.display_name || builtIn?.name || id, revision });
+    res.json({ ok: true, id, builtIn: !!builtIn, revision });
+  } catch (error) { console.error('[admin/gifts/delete]', error.message); res.status(500).json({ error: 'Could not delete this gift person' }); }
 });
 app.delete('/api/admin/gifts/drafts/all', requireAdmin, requireAdminWrite, async (req, res) => {
   privateNoStore(res);

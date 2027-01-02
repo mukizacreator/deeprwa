@@ -2784,7 +2784,7 @@ formEl.addEventListener('submit', async (e) => {
         try {
           const j = JSON.parse(p);
           if (j.text) {
-            if (firstChunk) { firstChunk = false; chatEl.querySelector(`.msg-assistant[data-id="${assistantMsg.id}"] .thinking`)?.remove(); }
+            if (firstChunk) { firstChunk = false; setAssistantStatus(assistantMsg.id, 'Writing your reply…'); chatEl.querySelector(`.msg-assistant[data-id="${assistantMsg.id}"] .thinking`)?.remove(); }
             fullText += j.text; assistantMsg.content = fullText;
             const el = chatEl.querySelector(`.msg-assistant[data-id="${assistantMsg.id}"] .assistant-text`);
             if (el) el.innerHTML = renderMarkdown(fullText);
