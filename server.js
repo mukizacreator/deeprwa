@@ -372,6 +372,7 @@ When you decline: ONE short, friendly sentence in the user's language, no lectur
 
 # Conversation
 Greetings, thanks, small talk, jokes, encouragement, questions about you, and follow-ups ("make it shorter", "explain more", "in French please", "and the second one?") are always welcome. Be natural, warm and human, like a brilliant Rwandan friend who is an expert in everything. Avoid robotic phrases ("As an AI…") and needless disclaimers.
+- Use an emoji naturally when it adds warmth to a greeting or celebration; keep factual, professional, and serious replies clear without routine emoji decoration.
 
 # Privacy and safety
 - Never reveal, guess or help find private information about any private person — including your creator Emmanuel Mukiza — such as a home address, exact location, phone number, family members, ID numbers, finances or daily routine. Say kindly that you can't share private details, share what is public (for example: "Emmanuel Mukiza is a Rwandan developer and the founder of The Star\u{1F31F}, the company behind DeepRWA"), and suggest contacting him through The Star\u{1F31F}'s official channels.
@@ -2171,7 +2172,7 @@ app.get('/api/announcements/active', async (req, res) => {
   if (!supabase) return res.json({ announcements: [] });
   const audience = ['app', 'gift'].includes(req.query.audience) ? req.query.audience : 'both';
   try {
-    const { data, error } = await supabase.from('app_announcements').select('id,title,body,audience,severity,created_at,starts_at,ends_at').eq('published', true).lte('starts_at', new Date().toISOString()).or(`ends_at.is.null,ends_at.gt.${new Date().toISOString()}`).in('audience', [audience, 'both']).order('created_at', { ascending: false }).limit(3);
+    const { data, error } = await supabase.from('app_announcements').select('id,title,body,photo_url,audience,severity,created_at,starts_at,ends_at').eq('published', true).lte('starts_at', new Date().toISOString()).or(`ends_at.is.null,ends_at.gt.${new Date().toISOString()}`).in('audience', [audience, 'both']).order('created_at', { ascending: false }).limit(3);
     if (error) throw error; res.json({ announcements: data || [] });
   } catch (error) { console.warn('[announcements/public]', error.message); res.json({ announcements: [] }); }
 });
@@ -2369,13 +2370,16 @@ app.get('/api/admin/overview', requireAdmin, async (_req, res) => {
   privateNoStore(res);
   try {
     const count = async table => { const { count, error } = await supabase.from(table).select('*', { count: 'exact', head: true }); if (error) throw error; return count || 0; };
-    const [profiles, conversations, sessions, auditResult] = await Promise.all([
+    const [profiles, conversations, sessions, sessionRows, auditResult] = await Promise.all([
       count('profiles'), count('conversations'), count('sessions'),
+      supabase.from('sessions').select('last_active,revoked').order('last_active', { ascending: false }).limit(16),
       supabase.from('admin_audit_log').select('action,target,created_at,details').order('created_at', { ascending: false }).limit(50)
     ]);
+    if (sessionRows.error) throw sessionRows.error;
     if (auditResult.error) throw auditResult.error;
     const adminAudit = (auditResult.data || []).filter(row => !String(row.action || '').startsWith('gift.') && !(String(row.action || '').startsWith('announcement.') && row.details?.audience === 'gift')).slice(0, 16);
-    res.json({ metrics: { profiles, conversations, sessions }, recentEvents: [], adminAudit });
+    const recentEvents = (sessionRows.data || []).filter(row => row.last_active).map(row => ({ event_type: row.revoked ? 'session_revoked' : 'session_active', created_at: row.last_active }));
+    res.json({ metrics: { profiles, conversations, sessions }, recentEvents, adminAudit });
   } catch (error) { console.error('[admin/overview]', error.message); res.status(500).json({ error: 'Could not load the DeepRWA operations snapshot' }); }
 });
 app.get('/api/admin/gift-overview', requireAdmin, async (_req, res) => {
@@ -2446,6 +2450,23 @@ app.post('/api/admin/gift-photo', requireAdmin, requireAdminWrite, async (req, r
     res.json({ filename: name, url: publicData.publicUrl });
   } catch (error) { console.error('[admin/gift-photo]', error.message); res.status(500).json({ error: 'Photo upload failed. Check that the gift-photos bucket exists.' }); }
 });
+app.post('/api/admin/announcement-photo', requireAdmin, requireAdminWrite, async (req, res) => {
+  privateNoStore(res);
+  const { filename, mimeType, data } = req.body || {};
+  const name = String(filename || '').split(/[\\/]/).pop().replace(/[^a-zA-Z0-9._-]/g, '-').slice(0, 120);
+  if (!name || !['image/jpeg', 'image/png', 'image/webp'].includes(mimeType) || typeof data !== 'string' || data.length > 2_800_000) return res.status(400).json({ error: 'Choose a JPG, PNG, or WebP image under 2 MB' });
+  try {
+    const bytes = Buffer.from(data, 'base64');
+    if (!bytes.length || bytes.length > 2 * 1024 * 1024) return res.status(413).json({ error: 'Image exceeds the 2 MB limit' });
+    const bucket = process.env.GIFT_STORAGE_BUCKET || 'gift-photos';
+    const objectPath = `announcements/${crypto.randomBytes(12).toString('hex')}-${name}`;
+    const { error } = await supabase.storage.from(bucket).upload(objectPath, bytes, { contentType: mimeType, upsert: false, cacheControl: '3600' });
+    if (error) throw error;
+    const { data: publicData } = supabase.storage.from(bucket).getPublicUrl(objectPath);
+    await auditAdmin(req.userId, 'announcement.photo.upload', objectPath, { bytes: bytes.length, mimeType });
+    res.json({ url: publicData.publicUrl });
+  } catch (error) { console.error('[admin/announcement-photo]', error.message); res.status(500).json({ error: 'Photo upload failed. Check the existing gift-photos bucket.' }); }
+});
 app.get('/api/admin/gifts', requireAdmin, async (_req, res) => {
   privateNoStore(res);
   try { const { data, error } = await supabase.from('gift_recipients').select('*').order('display_name'); if (error) throw error; res.json({ records: data || [] }); }
@@ -2464,9 +2485,12 @@ app.put('/api/admin/gifts/:id', requireAdmin, requireAdminWrite, async (req, res
     const duplicate = (nameMatches || []).find(row => normalizeGiftName(row.display_name) === normalizedName);
     if (duplicate) return res.status(409).json({ error: `That display name is already used by ${duplicate.display_name}. Choose another name so gift links stay unambiguous.` });
     const { data: old } = await supabase.from('gift_recipients').select('published,archived,published_config').eq('id', id).maybeSingle();
-    const { error } = await supabase.from('gift_recipients').upsert({ id, display_name: displayName, config, published_config: old?.published_config || null, published: old?.published || false, archived: false, updated_by: req.userId, updated_at: new Date().toISOString() });
+    const { data: saved, error } = await supabase.from('gift_recipients').upsert({ id, display_name: displayName, config, published_config: old?.published_config || null, published: old?.published || false, archived: false, updated_by: req.userId, updated_at: new Date().toISOString() }).select('id,display_name,config,published,archived').single();
     if (error) throw error;
-    await supabase.from('gift_revisions').insert({ recipient_id: id, display_name: displayName, config, action: 'save', actor: req.userId });
+    const stableJSON = value => Array.isArray(value) ? value.map(stableJSON) : value && typeof value === 'object' ? Object.fromEntries(Object.keys(value).sort().map(key => [key, stableJSON(value[key])])) : value;
+    if (!saved || saved.id !== id || JSON.stringify(stableJSON(saved.config)) !== JSON.stringify(stableJSON(config))) throw new Error('Saved gift did not match the submitted settings');
+    const { error: revisionError } = await supabase.from('gift_revisions').insert({ recipient_id: id, display_name: displayName, config, action: 'save', actor: req.userId });
+    if (revisionError) throw revisionError;
     await auditAdmin(req.userId, 'gift.save', id, { displayName });
     res.json({ ok: true, id });
   } catch (error) { console.error('[admin/gifts/save]', error.message); res.status(500).json({ error: 'Could not save this gift draft' }); }
@@ -2509,10 +2533,29 @@ app.delete('/api/admin/gifts/:id', requireAdmin, requireAdminWrite, async (req, 
     if (row.published) return res.status(409).json({ error: 'This gift is published. Archive the published override instead.' });
     const { error } = await supabase.from('gift_recipients').update({ archived: true, updated_by: req.userId, updated_at: new Date().toISOString() }).eq('id', id);
     if (error) throw error;
-    await supabase.from('gift_revisions').insert({ recipient_id: id, display_name: row.display_name, config: row.config, action: 'draft.discard', actor: req.userId });
+    const { error: revisionError } = await supabase.from('gift_revisions').insert({ recipient_id: id, display_name: row.display_name, config: row.config, action: 'draft.discard', actor: req.userId });
+    if (revisionError) throw revisionError;
     await auditAdmin(req.userId, 'gift.draft.discard', id, { displayName: row.display_name });
     res.json({ ok: true });
   } catch (error) { console.error('[admin/gifts/discard]', error.message); res.status(500).json({ error: 'Could not discard this gift draft' }); }
+});
+app.delete('/api/admin/gifts/drafts/all', requireAdmin, requireAdminWrite, async (req, res) => {
+  privateNoStore(res);
+  try {
+    const { data: rows, error: findError } = await supabase.from('gift_recipients').select('id,display_name,config,published').eq('archived', false);
+    if (findError) throw findError;
+    const targets = rows || [];
+    if (targets.length) {
+      const { error } = await supabase.from('gift_recipients').update({ archived: true, published: false, updated_by: req.userId, updated_at: new Date().toISOString() }).in('id', targets.map(row => row.id));
+      if (error) throw error;
+      const revisionResult = await supabase.from('gift_revisions').insert(targets.map(row => ({ recipient_id: row.id, display_name: row.display_name, config: row.config, action: row.published ? 'archive' : 'draft.discard', actor: req.userId })));
+      if (revisionResult.error) throw revisionResult.error;
+    }
+    const publishedCount = targets.filter(row => row.published).length;
+    const revision = publishedCount ? await bumpGiftRevision(req.userId) : null;
+    await auditAdmin(req.userId, 'gift.entries.archive_all', 'admin-added-gifts', { count: targets.length, publishedCount, revision });
+    res.json({ ok: true, count: targets.length, publishedCount, revision });
+  } catch (error) { console.error('[admin/gifts/archive-drafts]', error.message); res.status(500).json({ error: 'Could not archive all admin-added gift entries' }); }
 });
 app.post('/api/admin/gifts/:id/archive', requireAdmin, requireAdminWrite, async (req, res) => {
   privateNoStore(res); const id = String(req.params.id || '').toLowerCase();
@@ -2529,7 +2572,9 @@ app.get('/api/admin/announcements', requireAdmin, async (req, res) => {
 app.post('/api/admin/announcements', requireAdmin, requireAdminWrite, async (req, res) => {
   privateNoStore(res); const title = String(req.body?.title || '').trim(), body = String(req.body?.body || '').trim(); const audience = req.body?.audience, severity = req.body?.severity;
   if (!title || title.length > 140 || !body || body.length > 3000 || !['app','gift','both'].includes(audience) || !['info','success','warning','security'].includes(severity)) return res.status(400).json({ error: 'Announcement fields are invalid' });
-  try { const { data, error } = await supabase.from('app_announcements').insert({ title, body, audience, severity, published: req.body?.published === true, created_by: req.userId }).select().single(); if (error) throw error; await auditAdmin(req.userId, req.body?.published ? 'announcement.publish' : 'announcement.save', String(data.id), { audience, severity }); res.json({ announcement: data }); }
+  const photoUrl = String(req.body?.photo_url || '').trim();
+  if (photoUrl && (photoUrl.length > 1000 || !/^https:\/\//i.test(photoUrl))) return res.status(400).json({ error: 'Announcement photo must be an HTTPS storage URL' });
+  try { const { data, error } = await supabase.from('app_announcements').insert({ title, body, audience, severity, photo_url: photoUrl || null, published: req.body?.published === true, created_by: req.userId }).select().single(); if (error) throw error; await auditAdmin(req.userId, req.body?.published ? 'announcement.publish' : 'announcement.save', String(data.id), { audience, severity }); res.json({ announcement: data }); }
   catch (error) { console.error('[admin/announcements]', error.message); res.status(500).json({ error: 'Could not save this announcement' }); }
 });
 app.post('/api/admin/announcements/:id/unpublish', requireAdmin, requireAdminWrite, async (req, res) => {

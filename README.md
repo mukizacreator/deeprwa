@@ -99,6 +99,8 @@ GITHUB_TOKEN=
 
 `SMTP_PASS` must be a Google-generated app password. Keep it in Altare's private environment settings and do not commit it to GitHub.
 
+Image creation continues to use the existing Cloudflare Workers AI endpoint (`@cf/black-forest-labs/flux-1-schnell`) and Supabase Storage. Cloudflare currently documents 10,000 Neurons per day at no charge on Workers Free; usage above that allocation is billable on Workers Paid. Keep the Cloudflare account on Workers Free to avoid paid overage. The app does not enforce Cloudflare account plan or daily usage, so do not enable paid billing for this integration if the no-cost requirement is strict.
+
 ---
 
 ## Deployment
@@ -125,9 +127,9 @@ on conflict (user_id) do update set role = 'owner';
 
 Gift edits are saved as drafts until published. Publishing updates the gift settings in Supabase and makes gift pages show a refresh notice. The gift URL remains `/gift-from-Mukiza/`. Existing model, animation and music presets are available in Gift Studio. New code-based models still need a GitHub deployment.
 
-Photos uploaded from Gift Studio are placed in a public Supabase Storage bucket. Upload only photos you intend to display publicly.
+Photos uploaded from Gift Studio and announcement forms use the existing public Supabase Storage bucket. Upload only photos you intend to display publicly. After applying the Admin Workspace migration, run each later SQL file in `supabase/migrations/` in filename order in the same Supabase project used by Altare. This includes `202701020001_gift_visit_tracking.sql` for Gift Activity and `202701030001_announcement_profile_photo.sql` plus `202701030002_gift_draft_archive_history.sql` for announcement photos and gift draft history.
 
-To publish GitHub Releases from the workspace, set `GITHUB_REPOSITORY` and `GITHUB_TOKEN` as private environment variables on the Altare app. Never commit the token or put it in a public file. This is optional; app announcements do not need a GitHub token.
+To publish GitHub Releases from the workspace, set `GITHUB_REPOSITORY=mukizacreator/deeprwa` and `GITHUB_TOKEN` as private environment variables on the Altare app. The token must be a fine-grained token limited to this repository with **Contents: read and write** permission; the server creates a GitHub Release from an existing tag (or a new tag GitHub creates from the release form). In Admin, enter the tag, release title, and notes. Never commit the token or put it in a public file. This is optional; app announcements do not need a GitHub token. The UI reports unavailable when either variable is missing, but only a live publish can confirm GitHub accepts the token.
 
 ---
 

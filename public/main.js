@@ -2350,6 +2350,8 @@ function autoGrow() {
 }
 inputEl.addEventListener('input', () => { autoGrow(); updateSendButton(); });
 inputEl.addEventListener('keydown', (e) => {
+  // Keep Enter for a line break on phones and other on-screen keyboards.
+  if (PLATFORM.isMobile) return;
   if (e.key === 'Enter' && !e.shiftKey) {
     e.preventDefault();
     if (state.isGenerating || VoiceSession.active) return;
@@ -2358,6 +2360,11 @@ inputEl.addEventListener('keydown', (e) => {
     if (hasText || hasFiles) formEl.requestSubmit();
   }
 });
+
+function setAssistantStatus(messageId, status) {
+  const label = chatEl.querySelector(`.msg-assistant[data-id="${messageId}"] .thinking-label`);
+  if (label) label.textContent = status;
+}
 
 inputEl.addEventListener('paste', (e) => {
   const items = e.clipboardData?.items;
@@ -2544,7 +2551,7 @@ function buildAssistantMessage(m, i) {
       <div class="assistant-name">DeepRWA</div>
       <div class="assistant-text">${content ? renderMarkdown(content) : ''}</div>
       ${renderFilesInline(m.files)}
-      ${!content ? `<div class="thinking"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="thinking-label">Initializing…</span></div>` : ''}
+      ${!content ? `<div class="thinking"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="thinking-label">Preparing your message…</span></div>` : ''}
       <div class="msg-actions msg-actions-assistant ${content ? '' : 'hidden'}">
         <button class="msg-action" data-action="copy" title="Copy" aria-label="Copy"><i data-lucide="copy"></i></button>
         <button class="msg-action" data-action="like" title="Like" aria-label="Like"><i data-lucide="thumbs-up"></i></button>
@@ -2712,6 +2719,7 @@ formEl.addEventListener('submit', async (e) => {
     const assistantMsg = { id: 'asst_' + Date.now(), role: 'assistant', content: '', files: [], _createdAt: nowISO() };
     state.messages.push(assistantMsg);
     renderMessages();
+    setAssistantStatus(assistantMsg.id, 'Preparing your message…');
     scrollBottom(true);
 
     // Guests get an AI title from /api/chat/title; for logged-in users the
@@ -2725,6 +2733,7 @@ formEl.addEventListener('submit', async (e) => {
       }).catch(() => {});
     }
 
+    setAssistantStatus(assistantMsg.id, attachmentsSnapshot.length ? 'Preparing your attachments…' : 'Preparing your reply…');
     const attachmentsForAI = await collectAttachmentsForAISnapshot(attachmentsSnapshot);
     let filesForMsg;
     if (state.user) filesForMsg = await uploadAttachmentsSnapshot(attachmentsSnapshot) || [];
@@ -2736,6 +2745,7 @@ formEl.addEventListener('submit', async (e) => {
     state.abortController = new AbortController();
 
     const endpoint = state.user ? '/api/chat' : '/api/chat/guest';
+    setAssistantStatus(assistantMsg.id, 'Connecting to DeepRWA…');
     const payload = {
       // Skip the empty assistant placeholder and failed/stopped replies.
       messages: state.messages
@@ -2754,6 +2764,7 @@ formEl.addEventListener('submit', async (e) => {
     try { res = await fetch(endpoint, { method: 'POST', headers: { 'Content-Type': 'application/json', ...authHeaders() }, body: JSON.stringify(payload), signal: state.abortController.signal }); }
     catch (fetchErr) { if (fetchErr && fetchErr.name === 'AbortError') throw fetchErr; throw new Error('NETWORK: ' + fetchErr.message); }
     if (!res.ok || !res.body) throw new Error('Bad response: ' + res.status);
+    setAssistantStatus(assistantMsg.id, 'Processing your request…');
 
     const serverConvId = res.headers.get('X-Conversation-Id');
     if (serverConvId && isLocalId(chat.id)) { chat.id = serverConvId; state.activeChatId = serverConvId; renderChatList(); }
@@ -2830,6 +2841,9 @@ formEl.addEventListener('submit', async (e) => {
       inputEl.disabled = false;
     }
     updateSendButton();
+    if (!VoiceSession.active && !PLATFORM.isMobile) {
+      try { inputEl.focus({ preventScroll: true }); } catch { inputEl.focus(); }
+    }
     if (useTTS) {
       try { await StreamingTTS.end(); } catch (e) { console.warn('[tts]', e); }
       state._streamingTTS = false;
@@ -2948,6 +2962,9 @@ async function saveEditAndSend(newText) {
     renderMessages();
   } finally {
     state.isGenerating = false; inputEl.disabled = false; state.abortController = null; updateSendButton();
+    if (!VoiceSession.active && !PLATFORM.isMobile) {
+      try { inputEl.focus({ preventScroll: true }); } catch { inputEl.focus(); }
+    }
   }
 }
 

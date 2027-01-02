@@ -14,7 +14,7 @@
     return data;
   };
   const escapeHtml = value => String(value ?? '').replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch]);
-  const date = value => value ? new Date(value).toLocaleString() : 'Not recorded';
+  const date = value => window.deeprwaAdminDateText ? window.deeprwaAdminDateText(value) : (value && Number.isFinite(new Date(value).getTime()) ? new Intl.DateTimeFormat('en-GB',{timeZone:'Africa/Kigali',day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit',hour12:false}).format(new Date(value)) : 'Not recorded');
   function toast(message) { const node = $('#toast'); if (!node) return; node.textContent = message; node.classList.add('show'); clearTimeout(toast.timer); toast.timer = setTimeout(() => node.classList.remove('show'), 3600); }
   async function buttonAction(button, busyLabel, successLabel, action) {
     if (!button || button.disabled) return;
