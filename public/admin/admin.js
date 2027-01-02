@@ -34,7 +34,7 @@
     activeArea=area;
     if(area==='app'){
       const [overview,announce]=await Promise.all([api('/api/admin/overview'),api('/api/admin/announcements?audience=app')]);
-      renderOverview(overview);renderActivity(overview);announcements=(announce.announcements||[]).filter(a=>a.audience==='app'||a.audience==='both');renderAnnouncements();
+      renderOverview(overview);announcements=(announce.announcements||[]).filter(a=>a.audience==='app'||a.audience==='both');renderAnnouncements();
     }else if(area==='gift'){
       const [gifts,stats,announce,defaultData]=await Promise.all([api('/api/admin/gifts'),api('/api/admin/gift-overview'),api('/api/admin/announcements?audience=gift'),fetch('/gift-from-Mukiza/gift-defaults.json',{cache:'no-store'}).then(r=>r.ok?r.json():({recipients:{}}))]);
       defaults=defaultData.recipients||{};records=gifts.records||[];announcements=(announce.announcements||[]).filter(a=>a.audience==='gift'||a.audience==='both');renderGiftMetrics({...stats.metrics,adminAudit:stats.adminAudit,recentEvents:stats.recentEvents});renderGiftList();renderAnnouncements();
