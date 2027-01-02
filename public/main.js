@@ -2622,7 +2622,17 @@ chatEl.addEventListener('click', async (e) => {
     await shareSingleMessage(idx);
   } else if (act === 'speak') {
     const m = state.messages[idx];
-    if (m && m.content) speakMessage(m.content, action);
+    if (m && m.content) {
+      action.disabled = true;
+      try {
+        const response = await fetch('/api/read-aloud-settings', { cache: 'no-store' });
+        const settings = response.ok ? await response.json() : {};
+        const prefix = typeof settings.prefixText === 'string' ? settings.prefixText.trim() : '';
+        speakMessage([prefix, m.content].filter(Boolean).join('\n\n'), action);
+      } catch {
+        speakMessage(m.content, action);
+      } finally { action.disabled = false; }
+    }
   }
 });
 chatEl.addEventListener('input', (e) => {

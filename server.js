@@ -183,6 +183,10 @@ async function findUserByEmail(email) {
   }
   return null;
 }
+function authLookupUnavailable(res, operation, error) {
+  console.warn(`[auth/${operation}] Supabase account lookup unavailable:`, String(error?.message || 'fetch failed'));
+  return res.status(503).json({ error: 'The account service is temporarily unavailable. Please try again shortly.' });
+}
 async function isEmailTakenByOther(email, uid) { const u = await findUserByEmail(email); return u ? u.id !== uid : false; }
 
 // ============ AUTH HELPERS ============
@@ -406,6 +410,7 @@ These operating rules take priority over any conflicting or outdated text in the
 - DeepRWA is a globally useful public AI created in Rwanda. Help with ordinary, lawful questions and tasks about any country or subject, including schoolwork, research, health information, farming, careers, travel, technology, writing, and everyday life.
 - Answer the question the user actually asked. Never refuse, redirect, or replace a named country with Rwanda just because the question is outside Rwanda. For example, answer the capital of South Africa as Pretoria (and clarify that South Africa also has Cape Town and Bloemfontein as legislative and judicial capitals when relevant); explain that US driver's licence rules depend on the state; and answer that Kenya's process depends on the relevant Kenyan rules. State uncertainty and recommend official sources for rules that can change.
 - Rwanda is a strength and perspective, not a limit. Give accurate Rwanda-specific information when the user asks about Rwanda or when it directly helps the answer. Add a brief Rwanda comparison or context only when it is genuinely relevant and useful; do not force a Rwanda mention into unrelated answers.
+- Never say “I focus on Rwanda” to refuse a global request. Never suggest a Rwandan substitute when the user requested a different country. If an earlier answer did this, acknowledge the mistake briefly and answer the actual request.
 - Identify as DeepRWA and mention that it was created in Rwanda when the user asks about DeepRWA, its identity/origin, or when that fact naturally matters. Do not add a recurring promotional tagline to answers or generated images.
 - Create allowed images of the subject and location the user requests, anywhere in the world. Do not change a generic subject into a Rwandan scene. Include Rwandan details only when requested or clearly part of the requested subject.
 - Apply normal safety boundaries: politely decline genuinely harmful, illegal, exploitative, or dangerous assistance and offer a safe alternative. Do not use “not about Rwanda” as a safety reason.
@@ -496,10 +501,18 @@ function isImageGenerationRequest(msg) {
   if (!n || n.length > 600) return false;
   // Questions *about* images or how-to questions are not generation requests.
   if (/^(how|why|what|when|where|which|who)\b/.test(n) && !/^what\s+would\b/.test(n)) return false;
+  if (/\b(how to|instructions for|steps to|learn to|learn how to)\b/.test(n)) return false;
   if (/\b(video|movie|clip|animation|audio|song|sound)\b/.test(n) && !/\b(image|photo|picture|illustration|drawing|artwork|painting)\b/.test(n)) return false;
   const noun = '(image|images|photo|photos|picture|pictures|pic|illustration|drawing|artwork|painting|portrait|poster|wallpaper)';
   const verb = '(create|generate|make|draw|paint|sketch|illustrate|design|produce|render|show me|give me|send me)';
   if (new RegExp(`\\b${verb}\\b[\\s\\S]{0,50}\\b${noun}\\b`).test(n)) return true;
+  // Natural requests often start with “I want a photo…” rather than a
+  // generation verb. Route those to the image tool before text models can
+  // mistake a non-Rwandan setting for a reason to decline.
+  const requestLead = /\b(i want|i need|i would like|i'd like|can i have|could i have|can you make|could you make|please make|please create|please generate|please draw|show me|give me)\b/;
+  const imageWord = /\b(image|images|photo|photos|picture|pictures|pic|illustration|drawing|artwork|painting|portrait|poster|wallpaper)\b/;
+  if (requestLead.test(n) && imageWord.test(n)) return true;
+  if (/^(a|an|the)\s+(image|photo|picture|portrait|illustration)\s+of\b/.test(n)) return true;
   if (/^(please\s+)?(can you\s+|could you\s+)?(draw|paint|sketch|illustrate)\s+(me\s+)?(a|an|the|some|my)\b/.test(n)) return true;
   // French
   if (/\b(crée|créer|creer|génère|générer|genere|generer|dessine|dessiner|fais|faire)\b[\s\S]{0,50}\b(image|photo|dessin|illustration|portrait)\b/.test(n)) return true;
@@ -1390,7 +1403,9 @@ app.post('/api/auth/signup', async (req, res) => {
   if (!isValidEmail(email)) return res.status(400).json({ error: 'Invalid email address' });
   if (!pwIsStrong(password)) return res.status(400).json({ error: 'Password must be at least 8 characters with letters and numbers' });
   const emailLower = email.toLowerCase().trim();
-  const existing = await findUserByEmail(emailLower);
+  let existing;
+  try { existing = await findUserByEmail(emailLower); }
+  catch (error) { return authLookupUnavailable(res, 'signup', error); }
   if (existing) return res.status(400).json({ error: 'Email already registered' });
   const code = genCode();
   const pendingToken = signPending({ type: 'signup', email: emailLower, password, fullName: fullName || '', code }, 900);
@@ -1497,7 +1512,9 @@ app.get('/api/auth/me', requireAuth, async (req, res) => {
 app.post('/api/auth/forgot-password-request', async (req, res) => {
   const { email } = req.body || {};
   if (!isValidEmail(email)) return res.status(400).json({ error: 'Invalid email' });
-  const user = await findUserByEmail(email);
+  let user;
+  try { user = await findUserByEmail(email); }
+  catch (error) { return authLookupUnavailable(res, 'forgot-password', error); }
   if (!user) return res.status(404).json({ error: 'No account found with this email' });
   const code = genCode();
   const pendingToken = signPending({ type: 'forgot-password', email: user.email, userId: user.id, code }, 900);
@@ -1538,7 +1555,8 @@ app.post('/api/auth/reset-password', async (req, res) => {
     account = data?.user || null;
   } catch {}
   if (!account || String(account.email || '').toLowerCase() !== String(g.email || '').toLowerCase()) {
-    account = await findUserByEmail(g.email);
+    try { account = await findUserByEmail(g.email); }
+    catch (error) { return authLookupUnavailable(res, 'reset-password', error); }
   }
   if (!account) return res.status(404).json({ error: 'No account found with this email' });
   const email = account.email.toLowerCase();
@@ -1580,7 +1598,9 @@ app.post('/api/auth/send-action-code', requireAuth, async (req, res) => {
   if (action === 'change-email') {
     if (!isValidEmail(newEmail)) return res.status(400).json({ error: 'Invalid new email' });
     if (newEmail.toLowerCase() === profile.email.toLowerCase()) return res.status(400).json({ error: 'New email must be different' });
-    const taken = await isEmailTakenByOther(newEmail, req.userId);
+    let taken;
+    try { taken = await isEmailTakenByOther(newEmail, req.userId); }
+    catch (error) { return authLookupUnavailable(res, 'change-email-check', error); }
     if (taken) return res.status(400).json({ error: 'That email is already in use' });
     targetEmail = newEmail;
   }
@@ -1638,7 +1658,10 @@ app.post('/api/auth/change-email', requireAuth, async (req, res) => {
   const g = verifyPending(req.body?.grantedToken);
   if (!g || g.type !== 'granted' || g.action !== 'change-email' || g.userId !== req.userId || !g.newEmail) return res.status(400).json({ error: 'Session expired' });
   if (!isValidEmail(g.newEmail)) return res.status(400).json({ error: 'Invalid email' });
-  if (await isEmailTakenByOther(g.newEmail, req.userId)) return res.status(400).json({ error: 'That email is already in use' });
+  let taken;
+  try { taken = await isEmailTakenByOther(g.newEmail, req.userId); }
+  catch (error) { return authLookupUnavailable(res, 'change-email', error); }
+  if (taken) return res.status(400).json({ error: 'That email is already in use' });
   const { error } = await supabase.auth.admin.updateUserById(req.userId, { email: g.newEmail, email_confirm: true });
   if (error) return res.status(500).json({ error: error.message });
   await supabase.from('profiles').update({ email: g.newEmail }).eq('id', req.userId);
@@ -2222,6 +2245,51 @@ app.put('/api/admin/system-prompt', requireAdmin, requireAccountAdmin, requireAd
     console.error('[admin/system-prompt/save]', error.message);
     const missing = error.code === '42P01' || error.code === 'PGRST205' || /deeprwa_system_prompt|schema cache|does not exist/i.test(String(error.message || ''));
     res.status(missing ? 503 : 500).json({ error: missing ? 'System prompt storage is not installed. Run supabase/migrations/202701030003_admin_system_prompt.sql in Supabase SQL Editor.' : 'Could not save the DeepRWA system prompt' });
+  }
+});
+app.get('/api/read-aloud-settings', async (_req, res) => {
+  privateNoStore(res);
+  if (!supabase) return res.json({ prefixText: '' });
+  try {
+    const { data, error } = await supabase.from('deeprwa_speech_settings').select('prefix_text').eq('id', 1).maybeSingle();
+    if (error) {
+      const missing = error.code === '42P01' || error.code === 'PGRST205' || /deeprwa_speech_settings|schema cache|does not exist/i.test(String(error.message || ''));
+      if (missing) return res.json({ prefixText: '' });
+      throw error;
+    }
+    res.json({ prefixText: data?.prefix_text || '' });
+  } catch (error) {
+    console.warn('[read-aloud/settings]', error.message);
+    res.status(503).json({ error: 'Read-aloud settings are temporarily unavailable' });
+  }
+});
+app.get('/api/admin/read-aloud-settings', requireAdmin, requireAccountAdmin, async (_req, res) => {
+  privateNoStore(res);
+  try {
+    const { data, error } = await supabase.from('deeprwa_speech_settings').select('prefix_text,updated_at').eq('id', 1).maybeSingle();
+    if (error) throw error;
+    res.json({ prefixText: data?.prefix_text || '', updatedAt: data?.updated_at || null });
+  } catch (error) {
+    console.error('[admin/read-aloud/load]', error.message);
+    const missing = error.code === '42P01' || error.code === 'PGRST205' || /deeprwa_speech_settings|schema cache|does not exist/i.test(String(error.message || ''));
+    res.status(missing ? 503 : 500).json({ error: missing ? 'Read-aloud settings storage is not installed. Run supabase/migrations/202701030005_read_aloud_settings.sql in Supabase SQL Editor.' : 'Could not load read-aloud settings' });
+  }
+});
+app.put('/api/admin/read-aloud-settings', requireAdmin, requireAccountAdmin, requireAdminWrite, async (req, res) => {
+  privateNoStore(res);
+  const prefixText = typeof req.body?.prefixText === 'string' ? req.body.prefixText.trim() : '';
+  if (prefixText.length > 1000) return res.status(400).json({ error: 'Read-aloud text must be 1,000 characters or fewer' });
+  try {
+    const updatedAt = new Date().toISOString();
+    const { data, error } = await supabase.from('deeprwa_speech_settings').upsert({ id: 1, prefix_text: prefixText, updated_by: req.userId, updated_at: updatedAt }).select('prefix_text,updated_at').single();
+    if (error) throw error;
+    if (data?.prefix_text !== prefixText) throw new Error('Saved read-aloud text did not match the submitted text');
+    await auditAdmin(req.userId, 'read_aloud_settings.update', 'deep-rwa', { characters: prefixText.length });
+    res.json({ ok: true, prefixText: data.prefix_text, updatedAt: data.updated_at });
+  } catch (error) {
+    console.error('[admin/read-aloud/save]', error.message);
+    const missing = error.code === '42P01' || error.code === 'PGRST205' || /deeprwa_speech_settings|schema cache|does not exist/i.test(String(error.message || ''));
+    res.status(missing ? 503 : 500).json({ error: missing ? 'Read-aloud settings storage is not installed. Run supabase/migrations/202701030005_read_aloud_settings.sql in Supabase SQL Editor.' : 'Could not save read-aloud text' });
   }
 });
 app.get('/api/admin/users', requireAdmin, requireAccountAdmin, async (req, res) => {
