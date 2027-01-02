@@ -1,10 +1,10 @@
-// DeepRWA Service Worker — rev.4.7.0
+// DeepRWA Service Worker — rev.4.8.1
 // Strategy:
 //   - HTML / CSS / JS: network-only, no cache. Ensures every deploy is picked up.
-//   - Static media (av.png, manifest): cache-first.
-//   - Bump CACHE_VERSION on every release to invalidate old caches.
+//   - Static media: network-first, cached only as an offline fallback.
+//   - This worker version also clears caches left by older deployments.
 
-const CACHE_VERSION = 'deeprwa-v4.7.0';
+const CACHE_VERSION = 'deeprwa-v4.8.1';
 
 // These files are ALWAYS fetched from the network — never cached.
 const NEVER_CACHE = [
@@ -48,7 +48,7 @@ self.addEventListener('fetch', (event) => {
       url.pathname === '/health' ||
       url.pathname.startsWith('/auth/')) return;
 
-  // Never cache code files — always network.
+  // Never cache code files — always request a fresh network response.
   const path = url.pathname;
   const isCode = NEVER_CACHE.includes(path) ||
                  path.endsWith('.js') ||
@@ -56,23 +56,20 @@ self.addEventListener('fetch', (event) => {
                  path.endsWith('.html');
   if (isCode) {
     event.respondWith(
-      fetch(req).catch(() => caches.match(req))
+      fetch(new Request(req, { cache: 'no-store' })).catch(() => caches.match(req))
     );
     return;
   }
 
-  // Cache-first for static media.
+  // Keep updated portraits and icons fresh; use the cache only while offline.
   event.respondWith(
-    caches.match(req).then((cached) => {
-      if (cached) return cached;
-      return fetch(req).then((res) => {
+    fetch(new Request(req, { cache: 'no-store' })).then((res) => {
         if (res.ok && res.type === 'basic') {
           const clone = res.clone();
           caches.open(CACHE_VERSION).then(c => c.put(req, clone)).catch(() => {});
         }
         return res;
-      }).catch(() => new Response('', { status: 503 }));
-    })
+      }).catch(async () => (await caches.match(req)) || new Response('', { status: 503 }))
   );
 });
 

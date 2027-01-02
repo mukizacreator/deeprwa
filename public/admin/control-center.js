@@ -164,7 +164,7 @@
   }
   function activeView() { return document.querySelector('.tab.active')?.dataset.view || 'home'; }
   async function refreshActive(silent = false) {
-    if (state.busy || !$('#app') || $('#app').hidden) return;
+    if (state.busy || !$('#app') || $('#app').hidden || window.deeprwaAdminArea !== 'app') return;
     state.busy = true;
     try {
       if (activeView() === 'users') await loadUsers(state.userPage);
@@ -187,16 +187,20 @@
     $('#conversationsPrev').addEventListener('click', () => loadConversations(Math.max(1, state.conversationPage - 1), false).catch(error => toast(error.message)));
     $('#conversationsNext').addEventListener('click', () => loadConversations(state.conversationPage + 1, false).catch(error => toast(error.message)));
     $('#refresh').textContent = 'Refresh workspace';
+    $('#refresh').addEventListener('click', event => buttonAction(event.currentTarget, 'Refreshing…', 'Updated', () => refreshActive(false)));
+    document.addEventListener('deeprwa-admin-refresh', () => refreshActive(false));
     state.role = window.deeprwaAdminRole || 'analyst';
     const canManageAccounts = ['owner', 'admin'].includes(state.role);
     if (!canManageAccounts) document.querySelectorAll('.tab[data-view="users"],.tab[data-view="conversations"],.choice[data-view="users"],.choice[data-view="conversations"]').forEach(node => node.hidden = true);
-    if (canManageAccounts) {
+    document.addEventListener('deeprwa-admin-area-changed', event => {
+      if (event.detail?.area !== 'app' || !canManageAccounts) return;
       loadUsers(1).catch(error => { $('#userList').textContent = error.message || 'Could not load accounts.'; });
       loadConversations(1).catch(error => { $('#conversationList').textContent = error.message || 'Could not load conversations.'; });
-    }
+    });
     window.setInterval(() => refreshActive(true), 60000);
     document.addEventListener('visibilitychange', () => { if (!document.hidden) refreshActive(true); });
   }
+  document.addEventListener('deeprwa-admin-area-changed', event => { if (event.detail?.area === 'app') init(); });
   const watcher = new MutationObserver(init); watcher.observe(document.documentElement, { attributes: true, subtree: true, attributeFilter: ['hidden'] });
   init();
 })();

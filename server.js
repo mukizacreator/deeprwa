@@ -309,11 +309,16 @@ async function trackSession(userId, req) {
 }
 
 // ============ av.png ============
-app.get('/av.png', (req, res) => res.sendFile(path.join(__dirname, 'av.png')));
+app.get('/av.png', (req, res) => {
+  res.set('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate');
+  res.set('Pragma', 'no-cache');
+  res.set('Expires', '0');
+  res.sendFile(path.join(__dirname, 'av.png'));
+});
 
 // ============ HEALTH CHECK ============
 app.get('/health', (req, res) => {
-  res.json({ status: 'ok', service: 'DeepRWA', version: '4.7.0', time: new Date().toISOString() });
+  res.json({ status: 'ok', service: 'DeepRWA', version: '4.8.1', time: new Date().toISOString() });
 });
 
 // ============ SYSTEM PROMPT ============
@@ -1331,7 +1336,7 @@ async function generateChatTitle(firstMessage) {
 }
 
 // ============ ROUTES ============
-app.get('/api/config', (req, res) => res.json({ name: 'DeepRWA', version: '4.7.0', supabaseUrl: supabaseUrl || null, supabaseAnonKey: supabaseAnon || null }));
+app.get('/api/config', (req, res) => res.json({ name: 'DeepRWA', version: '4.8.1', supabaseUrl: supabaseUrl || null, supabaseAnonKey: supabaseAnon || null }));
 app.get('/robots.txt', (req, res) => res.type('text/plain').send(`User-agent: *\nAllow: /\nSitemap: https://deeprwa.kozow.com/sitemap.xml\n`));
 app.get('/sitemap.xml', (req, res) => res.type('application/xml').send(`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n  <url><loc>https://deeprwa.kozow.com/</loc><changefreq>weekly</changefreq><priority>1.0</priority></url>\n</urlset>`));
 
@@ -2040,6 +2045,8 @@ app.get('/share/:token', (req, res) => res.sendFile(path.join(__dirname, 'public
 const ADMIN_ROLES = new Set(['owner', 'admin', 'editor', 'analyst']);
 const ADMIN_WRITE_ROLES = new Set(['owner', 'admin', 'editor']);
 const GIFT_ID_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+const BUILT_IN_GIFT_RECIPIENTS = (() => { try { return require('./public/gift-from-Mukiza/gift-defaults.json').recipients || {}; } catch { return {}; } })();
+function normalizeGiftName(value) { return String(value || '').normalize('NFKC').trim().replace(/\s+/g, ' ').toLocaleLowerCase('en'); }
 function privateNoStore(res) { res.set('Cache-Control', 'no-store, no-cache, must-revalidate, private'); res.set('Pragma', 'no-cache'); }
 async function requireAdmin(req, res, next) {
   const userId = getUserId(req);
@@ -2326,16 +2333,28 @@ app.get('/api/admin/overview', requireAdmin, async (_req, res) => {
   privateNoStore(res);
   try {
     const count = async table => { const { count, error } = await supabase.from(table).select('*', { count: 'exact', head: true }); if (error) throw error; return count || 0; };
-    const results = await Promise.all([
-      count('profiles'), count('conversations'), count('sessions'), supabase.from('gift_recipients').select('id', { count: 'exact', head: true }).eq('published', true).eq('archived', false),
-      supabase.from('gift_state').select('revision').eq('id', 1).maybeSingle(), supabase.from('gift_events').select('id', { count: 'exact', head: true }).eq('event_type', 'gift_opened'),
-      supabase.from('gift_events').select('recipient_id,event_type,created_at').order('created_at', { ascending: false }).limit(14),
-      supabase.from('admin_audit_log').select('action,target,created_at').order('created_at', { ascending: false }).limit(16)
+    const [profiles, conversations, sessions, auditResult] = await Promise.all([
+      count('profiles'), count('conversations'), count('sessions'),
+      supabase.from('admin_audit_log').select('action,target,created_at,details').order('created_at', { ascending: false }).limit(50)
     ]);
-    const [profiles, conversations, sessions, giftRows, state, giftOpens, events, audits] = results;
-    for (const r of [giftRows, state, giftOpens, events, audits]) if (r.error) throw r.error;
-    res.json({ metrics: { profiles, conversations, sessions, giftRecipients: giftRows.count || 0, giftRevision: state.data?.revision || 1, giftOpens: giftOpens.count || 0 }, recentEvents: events.data || [], adminAudit: audits.data || [] });
-  } catch (error) { console.error('[admin/overview]', error.message); res.status(500).json({ error: 'Could not load the operations snapshot' }); }
+    if (auditResult.error) throw auditResult.error;
+    const adminAudit = (auditResult.data || []).filter(row => !String(row.action || '').startsWith('gift.') && !(String(row.action || '').startsWith('announcement.') && row.details?.audience === 'gift')).slice(0, 16);
+    res.json({ metrics: { profiles, conversations, sessions }, recentEvents: [], adminAudit });
+  } catch (error) { console.error('[admin/overview]', error.message); res.status(500).json({ error: 'Could not load the DeepRWA operations snapshot' }); }
+});
+app.get('/api/admin/gift-overview', requireAdmin, async (_req, res) => {
+  privateNoStore(res);
+  try {
+    const [giftRows, state, giftOpens, events, audits] = await Promise.all([
+      supabase.from('gift_recipients').select('id', { count: 'exact', head: true }).eq('published', true).eq('archived', false),
+      supabase.from('gift_state').select('revision').eq('id', 1).maybeSingle(),
+      supabase.from('gift_events').select('id', { count: 'exact', head: true }).eq('event_type', 'gift_opened'),
+      supabase.from('gift_events').select('recipient_id,event_type,created_at').order('created_at', { ascending: false }).limit(14),
+      supabase.from('admin_audit_log').select('action,target,created_at').like('action', 'gift.%').order('created_at', { ascending: false }).limit(16)
+    ]);
+    for (const result of [giftRows, state, giftOpens, events, audits]) if (result.error) throw result.error;
+    res.json({ metrics: { giftRecipients: giftRows.count || 0, giftRevision: state.data?.revision || 1, giftOpens: giftOpens.count || 0 }, recentEvents: events.data || [], adminAudit: audits.data || [] });
+  } catch (error) { console.error('[admin/gift-overview]', error.message); res.status(500).json({ error: 'Could not load the gift operations snapshot' }); }
 });
 app.post('/api/admin/gift-photo', requireAdmin, requireAdminWrite, async (req, res) => {
   privateNoStore(res);
@@ -2364,6 +2383,13 @@ app.put('/api/admin/gifts/:id', requireAdmin, requireAdminWrite, async (req, res
   const id = String(req.params.id || '').toLowerCase(); const displayName = String(req.body?.display_name || '').trim(); const config = safeGiftConfig(req.body?.config);
   if (!GIFT_ID_RE.test(id) || !displayName || displayName.length > 80 || !config) return res.status(400).json({ error: 'Recipient key, display name, or settings are invalid' });
   try {
+    const normalizedName = normalizeGiftName(displayName);
+    const builtInDuplicate = Object.entries(BUILT_IN_GIFT_RECIPIENTS).find(([key, recipient]) => key !== id && normalizeGiftName(recipient?.name) === normalizedName);
+    if (builtInDuplicate) return res.status(409).json({ error: `That display name is already reserved by the built-in gift for ${builtInDuplicate[1].name}` });
+    const { data: nameMatches, error: nameError } = await supabase.from('gift_recipients').select('id,display_name').eq('archived', false).neq('id', id).limit(1000);
+    if (nameError) throw nameError;
+    const duplicate = (nameMatches || []).find(row => normalizeGiftName(row.display_name) === normalizedName);
+    if (duplicate) return res.status(409).json({ error: `That display name is already used by ${duplicate.display_name}. Choose another name so gift links stay unambiguous.` });
     const { data: old } = await supabase.from('gift_recipients').select('published,archived,published_config').eq('id', id).maybeSingle();
     const { error } = await supabase.from('gift_recipients').upsert({ id, display_name: displayName, config, published_config: old?.published_config || null, published: old?.published || false, archived: false, updated_by: req.userId, updated_at: new Date().toISOString() });
     if (error) throw error;
@@ -2400,14 +2426,31 @@ app.post('/api/admin/gifts/:id/restore/:revision', requireAdmin, requireAdminWri
     await auditAdmin(req.userId, 'gift.restore', id, { sourceRevision: revision }); res.json({ ok: true });
   } catch (error) { res.status(500).json({ error: 'Could not restore this version' }); }
 });
+app.delete('/api/admin/gifts/:id', requireAdmin, requireAdminWrite, async (req, res) => {
+  privateNoStore(res); const id = String(req.params.id || '').toLowerCase();
+  if (!GIFT_ID_RE.test(id)) return res.status(400).json({ error: 'Invalid recipient key' });
+  try {
+    const { data: row, error: findError } = await supabase.from('gift_recipients').select('display_name,config,published').eq('id', id).eq('archived', false).maybeSingle();
+    if (findError) throw findError;
+    if (!row) return res.status(404).json({ error: 'Draft not found' });
+    if (row.published) return res.status(409).json({ error: 'This gift is published. Archive the published override instead.' });
+    const { error } = await supabase.from('gift_recipients').update({ archived: true, updated_by: req.userId, updated_at: new Date().toISOString() }).eq('id', id);
+    if (error) throw error;
+    await supabase.from('gift_revisions').insert({ recipient_id: id, display_name: row.display_name, config: row.config, action: 'draft.discard', actor: req.userId });
+    await auditAdmin(req.userId, 'gift.draft.discard', id, { displayName: row.display_name });
+    res.json({ ok: true });
+  } catch (error) { console.error('[admin/gifts/discard]', error.message); res.status(500).json({ error: 'Could not discard this gift draft' }); }
+});
 app.post('/api/admin/gifts/:id/archive', requireAdmin, requireAdminWrite, async (req, res) => {
   privateNoStore(res); const id = String(req.params.id || '').toLowerCase();
   try { const { data: row, error: findError } = await supabase.from('gift_recipients').select('display_name,config').eq('id', id).maybeSingle(); if (findError) throw findError; if (!row) return res.status(404).json({ error: 'Recipient override not found' }); const { error } = await supabase.from('gift_recipients').update({ archived: true, published: false, updated_by: req.userId, updated_at: new Date().toISOString() }).eq('id', id); if (error) throw error; await supabase.from('gift_revisions').insert({ recipient_id: id, display_name: row.display_name, config: row.config, action: 'archive', actor: req.userId }); const revision = await bumpGiftRevision(req.userId); await auditAdmin(req.userId, 'gift.archive', id, { revision }); res.json({ ok: true, revision }); }
   catch (error) { res.status(500).json({ error: 'Could not archive this gift' }); }
 });
-app.get('/api/admin/announcements', requireAdmin, async (_req, res) => {
+app.get('/api/admin/announcements', requireAdmin, async (req, res) => {
   privateNoStore(res);
-  try { const { data, error } = await supabase.from('app_announcements').select('*').order('created_at', { ascending: false }).limit(50); if (error) throw error; res.json({ announcements: data || [] }); }
+  const audience = String(req.query.audience || '');
+  if (audience && !['app', 'gift'].includes(audience)) return res.status(400).json({ error: 'Invalid announcement audience' });
+  try { let query = supabase.from('app_announcements').select('*').order('created_at', { ascending: false }).limit(50); if (audience) query = query.in('audience', [audience, 'both']); const { data, error } = await query; if (error) throw error; res.json({ announcements: data || [] }); }
   catch (error) { res.status(500).json({ error: 'Could not load announcements' }); }
 });
 app.post('/api/admin/announcements', requireAdmin, requireAdminWrite, async (req, res) => {
@@ -2435,8 +2478,19 @@ app.post('/api/admin/github-release', requireAdmin, requireAdminWrite, async (re
 
 // STATIC
 const PUBLIC_DIR = path.join(__dirname, 'public');
-app.use(express.static(PUBLIC_DIR));
-app.get(/^\/(?!api|health|robots|sitemap|av\.png|share).*/, (req, res) => res.sendFile(path.join(PUBLIC_DIR, 'index.html')));
+app.use(express.static(PUBLIC_DIR, {
+  setHeaders(res) {
+    res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate');
+    res.setHeader('Pragma', 'no-cache');
+    res.setHeader('Expires', '0');
+  }
+}));
+app.get(/^\/(?!api|health|robots|sitemap|av\.png|share).*/, (req, res) => {
+  res.set('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate');
+  res.set('Pragma', 'no-cache');
+  res.set('Expires', '0');
+  res.sendFile(path.join(PUBLIC_DIR, 'index.html'));
+});
 
 const PORT = process.env.PORT || 5000;
 app.listen(PORT, () => console.log(`DeepRWA listening on :${PORT}`));

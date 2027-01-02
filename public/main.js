@@ -1,4 +1,4 @@
-// DeepRWA — Complete frontend logic (rev.4.7.0)
+// DeepRWA — Complete frontend logic (rev.4.8.1)
 
 // ============ CLIENT ID ============
 function getOrCreateClientId() {
@@ -1516,6 +1516,11 @@ function registerServiceWorker() {
 
   navigator.serviceWorker.register('/sw.js', { updateViaCache: 'none' })
     .then((reg) => {
+      const checkForWorkerUpdate = () => reg.update().catch(() => {});
+      checkForWorkerUpdate();
+      window.setInterval(checkForWorkerUpdate, 60000);
+      window.addEventListener('focus', checkForWorkerUpdate);
+      window.addEventListener('pageshow', checkForWorkerUpdate);
       if (reg.waiting) {
         try { reg.waiting.postMessage('SKIP_WAITING'); } catch {}
       }
@@ -1651,6 +1656,7 @@ async function forceSignOut(reason) {
 
 // ============ USER ============
 function renderUser() {
+  updateAdminEntry();
   if (state.user) {
     const initial = (state.user.email || 'U')[0].toUpperCase();
     sidebarFooter.innerHTML = `
@@ -1671,6 +1677,34 @@ function renderUser() {
     $('authBtn').addEventListener('click', () => openAuthModal('login'));
     $('guestGetAppBtn').addEventListener('click', () => openGetAppModal());
   }
+}
+
+let adminEntryCheckedUser = '';
+let adminEntryCheckedAt = 0;
+let adminEntryRequest = 0;
+function updateAdminEntry(force = false) {
+  const item = accountDropdown?.querySelector('[data-action="admin"]');
+  if (!item) return;
+  const userId = state.user?.id || '';
+  if (!userId || !state.token) {
+    item.hidden = true;
+    adminEntryCheckedUser = '';
+    return;
+  }
+  if (!force && userId === adminEntryCheckedUser && Date.now() - adminEntryCheckedAt < 60000) return;
+  const request = ++adminEntryRequest;
+  item.hidden = true;
+  fetch('/api/admin/me', { headers: authHeaders(), cache: 'no-store' })
+    .then(async response => ({ response, data: await response.json().catch(() => ({})) }))
+    .then(({ response, data }) => {
+      if (request !== adminEntryRequest || state.user?.id !== userId) return;
+      adminEntryCheckedUser = userId;
+      adminEntryCheckedAt = Date.now();
+      item.hidden = !(response.ok && ['owner', 'admin', 'editor', 'analyst'].includes(data.role));
+    })
+    .catch(() => {
+      if (request === adminEntryRequest) { item.hidden = true; adminEntryCheckedAt = 0; }
+    });
 }
 
 function toggleAccountDropdown(anchor) {
@@ -4136,5 +4170,6 @@ function setupInstallUI() {
 // ============ BOOT ============
 forceClearCache().then(() => {
   init();
+  window.setInterval(() => updateAdminEntry(true), 60000);
   maybeShowDiagnosticPanel();
 });
