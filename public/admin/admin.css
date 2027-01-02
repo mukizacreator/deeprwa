@@ -83,3 +83,4 @@ button[aria-busy="true"]{cursor:progress;filter:saturate(.72)}
 .gift-privacy-note{margin:17px 0 0;padding-top:13px;border-top:1px solid #ffffff12}
 @media(max-width:760px){.gift-visit-details{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:420px){.gift-visit-head{align-items:flex-start;flex-direction:column}.gift-visit-details{gap:9px}.gift-visit-pages>*{flex:1 1 auto}.gift-activity-tools label{width:100%}}
+.preview-language+.preview-language{margin-top:18px;padding-top:15px;border-top:1px solid #ffffff16}.preview-language>.eyebrow{margin:0 0 8px}.preview-closing{color:var(--preview-accent);font-weight:700;line-height:1.6}.preview-meta{display:block;margin-top:16px;color:var(--muted);line-height:1.5}
