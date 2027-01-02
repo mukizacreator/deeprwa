@@ -164,10 +164,14 @@
   }
   function activeView() { return document.querySelector('.tab.active')?.dataset.view || 'home'; }
   async function refreshActive(silent = false) {
-    if (state.busy || !$('#app') || $('#app').hidden || window.deeprwaAdminArea !== 'app') return;
+    if (state.busy || !$('#app') || $('#app').hidden || !['app', 'gift'].includes(window.deeprwaAdminArea)) return;
     state.busy = true;
     try {
-      if (activeView() === 'users') await loadUsers(state.userPage);
+      if (window.deeprwaAdminArea === 'gift') {
+        if (activeView() === 'gifts') document.dispatchEvent(new CustomEvent('deeprwa-admin-refresh-gifts'));
+        else if (activeView() === 'giftActivity') document.dispatchEvent(new CustomEvent('deeprwa-admin-refresh-gift-activity'));
+        else if (activeView() === 'announcements') document.dispatchEvent(new CustomEvent('deeprwa-admin-refresh-announcements'));
+      } else if (activeView() === 'users') await loadUsers(state.userPage);
       else if (activeView() === 'conversations') await loadConversations(state.conversationPage);
       else if (activeView() === 'announcements') document.dispatchEvent(new CustomEvent('deeprwa-admin-refresh-announcements'));
       else if (activeView() === 'activity' || activeView() === 'home') document.dispatchEvent(new CustomEvent('deeprwa-admin-refresh-activity'));
@@ -200,7 +204,7 @@
     window.setInterval(() => refreshActive(true), 60000);
     document.addEventListener('visibilitychange', () => { if (!document.hidden) refreshActive(true); });
   }
-  document.addEventListener('deeprwa-admin-area-changed', event => { if (event.detail?.area === 'app') init(); });
+  document.addEventListener('deeprwa-admin-area-changed', event => { if (['app', 'gift'].includes(event.detail?.area)) init(); });
   const watcher = new MutationObserver(init); watcher.observe(document.documentElement, { attributes: true, subtree: true, attributeFilter: ['hidden'] });
   init();
 })();

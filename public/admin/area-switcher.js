@@ -22,8 +22,8 @@
     if (eyebrow) eyebrow.textContent = isApp ? 'DEEP RWA OPERATIONS' : 'GIFT ADMINISTRATION';
     if (description) description.textContent = isApp
       ? 'Manage DeepRWA accounts, conversations, service activity and app announcements.'
-      : 'Manage gift recipients, messages, photos, themes, publishing and gift announcements.';
-    const allowed = isApp ? new Set(['home', 'users', 'conversations', 'announcements', 'activity']) : new Set(['gifts', 'announcements']);
+      : 'Manage recipients, gift content, publishing, visitor activity and gift announcements.';
+    const allowed = isApp ? new Set(['home', 'users', 'conversations', 'announcements', 'activity']) : new Set(['gifts', 'giftActivity', 'announcements']);
     document.querySelectorAll('.tabs [data-view]').forEach(node => { node.hidden = !allowed.has(node.dataset.view); });
     document.querySelectorAll('.view').forEach(node => { node.hidden = node.id !== (isApp ? 'view-home' : 'view-gifts'); });
     const audienceField = document.querySelector('#announcementForm [name=audience]');

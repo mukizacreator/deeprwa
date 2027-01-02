@@ -2124,11 +2124,47 @@ app.post('/api/gifts/events', async (req, res) => {
   privateNoStore(res);
   const recipientId = String(req.body?.recipientId || 'unknown').toLowerCase().slice(0, 80);
   const eventType = String(req.body?.eventType || '');
+  const visitId = req.body?.visitId == null ? '' : String(req.body.visitId).toLowerCase();
   const allowed = new Set(['gift_opened', 'message_viewed', 'photo_previewed', 'celebration', 'new_name']);
   if (!GIFT_ID_RE.test(recipientId) && recipientId !== 'unknown') return res.status(400).json({ error: 'Invalid recipient' });
   if (!allowed.has(eventType)) return res.status(400).json({ error: 'Invalid event' });
-  try { const { error } = await supabase.from('gift_events').insert({ recipient_id: recipientId, event_type: eventType }); if (error) throw error; res.status(202).json({ ok: true }); }
+  if (visitId && !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/.test(visitId)) return res.status(400).json({ error: 'Invalid visit identifier' });
+  try {
+    const { error } = await supabase.from('gift_events').insert({ recipient_id: recipientId, event_type: eventType });
+    if (error) throw error;
+    if (eventType === 'gift_opened' && visitId) {
+      const now = new Date().toISOString();
+      const update = await supabase.from('gift_visits').update({ recipient_id: recipientId, gift_opened_at: now }).eq('visit_id', visitId);
+      if (update.error) throw update.error;
+    }
+    res.status(202).json({ ok: true });
+  }
   catch (error) { console.warn('[gift event]', error.message); res.status(503).json({ error: 'Event not recorded' }); }
+});
+app.post('/api/gifts/visits', async (req, res) => {
+  privateNoStore(res);
+  const visitId = String(req.body?.visitId || '').toLowerCase();
+  const action = String(req.body?.action || '');
+  const recipientId = String(req.body?.recipientId || 'unknown').toLowerCase().slice(0, 80);
+  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/.test(visitId)) return res.status(400).json({ error: 'Invalid visit identifier' });
+  if (!['start', 'identify', 'heartbeat', 'end'].includes(action)) return res.status(400).json({ error: 'Invalid visit action' });
+  if (action === 'identify' && !GIFT_ID_RE.test(recipientId)) return res.status(400).json({ error: 'Invalid recipient' });
+  if (!supabase) return res.status(202).json({ ok: true, tracking: false });
+  try {
+    let result;
+    if (action === 'start') {
+      result = await supabase.from('gift_visits').upsert({ visit_id: visitId, recipient_id: 'unknown', started_at: new Date().toISOString(), last_seen_at: new Date().toISOString() }, { onConflict: 'visit_id', ignoreDuplicates: true });
+    } else if (action === 'identify') {
+      result = await supabase.from('gift_visits').update({ recipient_id: recipientId, last_seen_at: new Date().toISOString() }).eq('visit_id', visitId).is('ended_at', null);
+    } else if (action === 'heartbeat') {
+      result = await supabase.from('gift_visits').update({ last_seen_at: new Date().toISOString() }).eq('visit_id', visitId).is('ended_at', null);
+    } else {
+      const now = new Date().toISOString();
+      result = await supabase.from('gift_visits').update({ last_seen_at: now, ended_at: now }).eq('visit_id', visitId).is('ended_at', null);
+    }
+    if (result.error) throw result.error;
+    res.status(202).json({ ok: true });
+  } catch (error) { console.warn('[gift visit]', error.message); res.status(503).json({ error: 'Visit activity was not recorded' }); }
 });
 app.get('/api/announcements/active', async (req, res) => {
   privateNoStore(res);
@@ -2355,6 +2391,36 @@ app.get('/api/admin/gift-overview', requireAdmin, async (_req, res) => {
     for (const result of [giftRows, state, giftOpens, events, audits]) if (result.error) throw result.error;
     res.json({ metrics: { giftRecipients: giftRows.count || 0, giftRevision: state.data?.revision || 1, giftOpens: giftOpens.count || 0 }, recentEvents: events.data || [], adminAudit: audits.data || [] });
   } catch (error) { console.error('[admin/gift-overview]', error.message); res.status(500).json({ error: 'Could not load the gift operations snapshot' }); }
+});
+app.get('/api/admin/gift-visits', requireAdmin, async (req, res) => {
+  privateNoStore(res);
+  const page = Math.max(1, Math.min(10000, Number.parseInt(req.query.page, 10) || 1));
+  const perPage = 40;
+  const recipient = String(req.query.recipient || 'all').toLowerCase();
+  const status = String(req.query.status || 'all').toLowerCase();
+  const now = new Date();
+  const activeSince = new Date(now.getTime() - 2 * 60 * 1000).toISOString();
+  try {
+    const listQuery = () => {
+      let query = supabase.from('gift_visits').select('visit_id,recipient_id,started_at,gift_opened_at,last_seen_at,ended_at', { count: 'exact' });
+      if (recipient === 'recognized') query = query.neq('recipient_id', 'unknown');
+      else if (recipient === 'unmatched') query = query.eq('recipient_id', 'unknown');
+      else if (GIFT_ID_RE.test(recipient)) query = query.eq('recipient_id', recipient);
+      if (status === 'active') query = query.is('ended_at', null).gte('last_seen_at', activeSince);
+      else if (status === 'closed') query = query.not('ended_at', 'is', null);
+      else if (status === 'stale') query = query.is('ended_at', null).lt('last_seen_at', activeSince);
+      return query.order('started_at', { ascending: false }).range((page - 1) * perPage, page * perPage - 1);
+    };
+    const [rows, total, recognized, unmatched, active] = await Promise.all([
+      listQuery(),
+      supabase.from('gift_visits').select('visit_id', { count: 'exact', head: true }),
+      supabase.from('gift_visits').select('visit_id', { count: 'exact', head: true }).neq('recipient_id', 'unknown'),
+      supabase.from('gift_visits').select('visit_id', { count: 'exact', head: true }).eq('recipient_id', 'unknown'),
+      supabase.from('gift_visits').select('visit_id', { count: 'exact', head: true }).is('ended_at', null).gte('last_seen_at', activeSince)
+    ]);
+    for (const result of [rows, total, recognized, unmatched, active]) if (result.error) throw result.error;
+    res.json({ visits: rows.data || [], total: rows.count || 0, page, perPage, metrics: { total: total.count || 0, recognized: recognized.count || 0, unmatched: unmatched.count || 0, active: active.count || 0 } });
+  } catch (error) { console.error('[admin/gift-visits]', error.message); res.status(500).json({ error: 'Could not load Gift Activity' }); }
 });
 app.post('/api/admin/gift-photo', requireAdmin, requireAdminWrite, async (req, res) => {
   privateNoStore(res);
