@@ -2476,12 +2476,32 @@ function renderGeneratedImageBlock(file) {
   if (!url) return '';
   const filename = file.name || file.filename || 'deeprwa-image.jpg';
   return `<div class="generated-image-wrap">
-    <img src="${url}" loading="lazy" alt="Generated image" class="generated-image" data-lightbox-src="${escapeHtml(url)}" />
+    <img src="${escapeHtml(url)}" loading="lazy" alt="Generated image" class="generated-image" data-lightbox-src="${escapeHtml(url)}" />
     <button type="button" class="gen-download-btn" data-download-url="${escapeHtml(url)}" data-download-name="${escapeHtml(filename)}" aria-label="Download image" title="Download">
       <i data-lucide="download"></i>
     </button>
   </div>`;
 }
+
+// If a storage/CDN URL is not publicly readable, explain the failure instead
+// of leaving an apparently empty generated-image area in the chat.
+chatEl.addEventListener('error', (event) => {
+  const img = event.target;
+  if (!(img instanceof HTMLImageElement) || !img.classList.contains('generated-image')) return;
+  const wrap = img.closest('.generated-image-wrap');
+  if (!wrap || wrap.querySelector('.generated-image-error')) return;
+  img.remove();
+  const note = document.createElement('div');
+  note.className = 'generated-image-error';
+  note.textContent = 'The image was created, but this link could not be loaded.';
+  const link = document.createElement('a');
+  link.href = img.dataset.lightboxSrc || img.currentSrc || img.src;
+  link.target = '_blank';
+  link.rel = 'noopener noreferrer';
+  link.textContent = 'Try opening the image';
+  note.append(' ', link);
+  wrap.appendChild(note);
+}, true);
 
 function renderFilesInline(files) {
   if (!files || !files.length) return '';
@@ -2792,7 +2812,9 @@ formEl.addEventListener('submit', async (e) => {
             if (useTTS) StreamingTTS.feed(j.text);
           }
           if (j.image) {
-            const genFile = { url: j.image, public_url: j.image, type: 'image/jpeg', name: `generated-${Date.now()}.jpg`, generated: true };
+            const imageType = j.imageType || 'image/jpeg';
+            const imageExt = imageType === 'image/png' ? 'png' : imageType === 'image/webp' ? 'webp' : 'jpg';
+            const genFile = { url: j.image, public_url: j.image, type: imageType, name: `generated-${Date.now()}.${imageExt}`, generated: true };
             if (!assistantMsg.files) assistantMsg.files = [];
             assistantMsg.files.push(genFile);
             const body = chatEl.querySelector(`.msg-assistant[data-id="${assistantMsg.id}"] .assistant-body`);
@@ -2927,7 +2949,9 @@ async function saveEditAndSend(newText) {
             scrollBottom();
           }
           if (j.image) {
-            const genFile = { url: j.image, public_url: j.image, type: 'image/jpeg', name: `generated-${Date.now()}.jpg`, generated: true };
+            const imageType = j.imageType || 'image/jpeg';
+            const imageExt = imageType === 'image/png' ? 'png' : imageType === 'image/webp' ? 'webp' : 'jpg';
+            const genFile = { url: j.image, public_url: j.image, type: imageType, name: `generated-${Date.now()}.${imageExt}`, generated: true };
             if (!assistantMsg.files) assistantMsg.files = [];
             assistantMsg.files.push(genFile);
             const body = chatEl.querySelector(`.msg-assistant[data-id="${assistantMsg.id}"] .assistant-body`);

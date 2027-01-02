@@ -528,12 +528,14 @@ function extractImagePrompt(msg) {
 
 async function uploadGeneratedImage(buffer, mimeType = 'image/jpeg') {
   if (!supabase) throw new Error('Storage not configured');
-  const bucket = process.env.SUPABASE_STORAGE_BUCKET || 'uploads';
-  const fileName = `gen-${Date.now()}-${crypto.randomBytes(4).toString('hex')}.jpg`;
+  const bucket = 'deeprwa-generated-images';
+  const ext = mimeType === 'image/png' ? 'png' : mimeType === 'image/webp' ? 'webp' : 'jpg';
+  const fileName = `gen-${Date.now()}-${crypto.randomBytes(8).toString('hex')}.${ext}`;
   const filePath = `generated/${fileName}`;
   const { error: upErr } = await supabase.storage.from(bucket).upload(filePath, buffer, { contentType: mimeType, upsert: false });
-  if (upErr) throw new Error('Upload failed: ' + upErr.message);
+  if (upErr) throw new Error('Generated image storage is unavailable. Apply the generated-image storage migration.');
   const { data } = supabase.storage.from(bucket).getPublicUrl(filePath);
+  if (!data?.publicUrl) throw new Error('Could not create a public image URL');
   return data.publicUrl;
 }
 
@@ -572,8 +574,17 @@ async function generateImageWithCloudflare(prompt) {
       buffer = Buffer.from(arrayBuf);
     }
     if (!buffer || buffer.length < 1000) throw new Error('CF: response too small');
-    const publicUrl = await uploadGeneratedImage(buffer, 'image/jpeg');
-    return { url: publicUrl, provider: 'cloudflare' };
+    const detectedMimeType = buffer.length >= 12 && buffer.subarray(0, 8).equals(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]))
+      ? 'image/png'
+      : buffer.length >= 12 && buffer.subarray(0, 3).equals(Buffer.from([255, 216, 255]))
+        ? 'image/jpeg'
+        : buffer.length >= 12 && buffer.toString('ascii', 0, 4) === 'RIFF' && buffer.toString('ascii', 8, 12) === 'WEBP'
+          ? 'image/webp'
+          : null;
+    const mimeType = contentType.startsWith('image/') ? contentType.split(';')[0].trim().toLowerCase() : (detectedMimeType || 'image/jpeg');
+    if (!['image/jpeg', 'image/png', 'image/webp'].includes(mimeType)) throw new Error('CF: unsupported image type');
+    const publicUrl = await uploadGeneratedImage(buffer, mimeType);
+    return { url: publicUrl, provider: 'cloudflare', mimeType };
   } finally { clearTimeout(timer); }
 }
 
@@ -1939,9 +1950,9 @@ async function streamChatResponse(res, { messages, conversationId, attachments, 
         }
         const intro = "Here's the image you asked for.";
         send({ text: intro });
-        send({ image: result.url, prompt: intent.prompt });
+        send({ image: result.url, imageType: result.mimeType || 'image/jpeg', prompt: intent.prompt });
+        await saveAssistant(intro, [{ url: result.url, public_url: result.url, type: result.mimeType || 'image/jpeg', name: `generated-${Date.now()}.${result.mimeType === 'image/png' ? 'png' : result.mimeType === 'image/webp' ? 'webp' : 'jpg'}`, generated: true }]);
         done();
-        saveAssistant(intro, [{ url: result.url, public_url: result.url, type: 'image/jpeg', name: `generated-${Date.now()}.jpg`, generated: true }]);
         return;
       }
     } catch (e) {
