@@ -225,7 +225,9 @@ function renderMarkdown(text) {
 }
 
 function scrollBottom(force = false) {
-  if (!force && state.isGenerating && state._followStream === false) return;
+  // Streaming must never keep pulling the reader's viewport down. We move to
+  // the new reply once when it is created, then leave all scrolling to them.
+  if (!force && state.isGenerating) return;
   chatEl.scrollTop = chatEl.scrollHeight;
 }
 chatEl.addEventListener('scroll', () => {
@@ -2676,7 +2678,7 @@ formEl.addEventListener('submit', async (e) => {
   if (!text && !state.attachments.length) return;
 
   state.isGenerating = true;
-  state._followStream = true;
+  state._followStream = false;
   inputEl.blur();
   if (!VoiceSession.active) inputEl.disabled = true;
   updateSendButton();
@@ -2710,6 +2712,7 @@ formEl.addEventListener('submit', async (e) => {
     const assistantMsg = { id: 'asst_' + Date.now(), role: 'assistant', content: '', files: [], _createdAt: nowISO() };
     state.messages.push(assistantMsg);
     renderMessages();
+    scrollBottom(true);
 
     // Guests get an AI title from /api/chat/title; for logged-in users the
     // server names the chat in the background (see loadConversations below).
@@ -2869,7 +2872,7 @@ async function saveEditAndSend(newText) {
   const assistantMsg = { id: 'asst_' + Date.now(), role: 'assistant', content: '', files: [], _createdAt: nowISO() };
   state.messages.push(assistantMsg);
   renderMessages();
-  state.isGenerating = true; state._followStream = true; inputEl.blur(); inputEl.disabled = true; updateSendButton();
+  state.isGenerating = true; state._followStream = false; inputEl.blur(); inputEl.disabled = true; updateSendButton();
   state.abortController = new AbortController();
   let fullText = '';
   try {

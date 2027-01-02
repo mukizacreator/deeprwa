@@ -21,3 +21,4 @@ create index if not exists gift_visits_last_seen_idx
 
 alter table public.gift_visits enable row level security;
 revoke all on table public.gift_visits from anon, authenticated;
+grant all on table public.gift_visits to service_role;

@@ -2420,7 +2420,14 @@ app.get('/api/admin/gift-visits', requireAdmin, async (req, res) => {
     ]);
     for (const result of [rows, total, recognized, unmatched, active]) if (result.error) throw result.error;
     res.json({ visits: rows.data || [], total: rows.count || 0, page, perPage, metrics: { total: total.count || 0, recognized: recognized.count || 0, unmatched: unmatched.count || 0, active: active.count || 0 } });
-  } catch (error) { console.error('[admin/gift-visits]', error.message); res.status(500).json({ error: 'Could not load Gift Activity' }); }
+  } catch (error) {
+    console.error('[admin/gift-visits]', error.message);
+    const databaseMessage = String(error.message || '');
+    const migrationMissing = error.code === '42P01' || error.code === 'PGRST205' || /gift_visits|schema cache|does not exist/i.test(databaseMessage);
+    res.status(503).json({ error: migrationMissing
+      ? 'Gift Activity setup is incomplete. Run supabase/migrations/202701020001_gift_visit_tracking.sql in Supabase SQL Editor, then refresh this page.'
+      : `Gift Activity database request failed${error.code ? ` (${error.code})` : ''}. Check the Altare server logs for [admin/gift-visits].` });
+  }
 });
 app.post('/api/admin/gift-photo', requireAdmin, requireAdminWrite, async (req, res) => {
   privateNoStore(res);
