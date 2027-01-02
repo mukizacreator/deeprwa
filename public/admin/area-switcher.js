@@ -6,10 +6,13 @@
   const title = document.getElementById('areaTitle');
   const eyebrow = document.getElementById('areaEyebrow');
   const description = document.getElementById('areaDescription');
+  const app = document.getElementById('app');
   if (!chooser || !switchButton) return;
   let ready = false;
-  function showChooser() { chooser.hidden = false; }
+  function showChooser() { if (!ready) return; chooser.hidden = false; }
   function selectArea(area) {
+    if (!ready || !['app', 'gift'].includes(area)) return;
+    if (app) app.hidden = false;
     const isApp = area === 'app';
     document.body.dataset.adminArea = area;
     chooser.hidden = true;
@@ -29,10 +32,13 @@
     document.dispatchEvent(new CustomEvent('deeprwa-admin-load-area', { detail: { area } }));
   }
   chooser.querySelectorAll('[data-admin-area]').forEach(button => button.addEventListener('click', () => selectArea(button.dataset.adminArea)));
+  document.addEventListener('deeprwa-admin-denied', () => { chooser.hidden = true; });
   switchButton.addEventListener('click', showChooser);
   document.addEventListener('deeprwa-admin-ready', () => {
     if (ready) return;
     ready = true;
+    chooser.setAttribute('aria-busy', 'false');
+    chooser.querySelectorAll('[data-admin-area]').forEach(button => { button.disabled = false; });
     showChooser();
   });
 })();

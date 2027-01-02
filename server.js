@@ -318,7 +318,7 @@ app.get('/av.png', (req, res) => {
 
 // ============ HEALTH CHECK ============
 app.get('/health', (req, res) => {
-  res.json({ status: 'ok', service: 'DeepRWA', version: '4.8.1', time: new Date().toISOString() });
+  res.json({ status: 'ok', service: 'DeepRWA', version: '4.8.2', time: new Date().toISOString() });
 });
 
 // ============ SYSTEM PROMPT ============
@@ -1336,7 +1336,7 @@ async function generateChatTitle(firstMessage) {
 }
 
 // ============ ROUTES ============
-app.get('/api/config', (req, res) => res.json({ name: 'DeepRWA', version: '4.8.1', supabaseUrl: supabaseUrl || null, supabaseAnonKey: supabaseAnon || null }));
+app.get('/api/config', (req, res) => res.json({ name: 'DeepRWA', version: '4.8.2', supabaseUrl: supabaseUrl || null, supabaseAnonKey: supabaseAnon || null }));
 app.get('/robots.txt', (req, res) => res.type('text/plain').send(`User-agent: *\nAllow: /\nSitemap: https://deeprwa.kozow.com/sitemap.xml\n`));
 app.get('/sitemap.xml', (req, res) => res.type('application/xml').send(`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n  <url><loc>https://deeprwa.kozow.com/</loc><changefreq>weekly</changefreq><priority>1.0</priority></url>\n</urlset>`));
 

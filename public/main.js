@@ -1,4 +1,4 @@
-// DeepRWA — Complete frontend logic (rev.4.8.1)
+// DeepRWA — Complete frontend logic (rev.4.8.2)
 
 // ============ CLIENT ID ============
 function getOrCreateClientId() {
@@ -123,7 +123,8 @@ const state = {
   _streamingTTS: false,
   _inlineDictationActive: false,
   _inlineRecorder: null,
-  _voiceModeStreaming: false
+  _voiceModeStreaming: false,
+  _followStream: true
 };
 
 // ============ DOM ============
@@ -223,7 +224,34 @@ function renderMarkdown(text) {
   return html;
 }
 
-function scrollBottom() { chatEl.scrollTop = chatEl.scrollHeight; }
+function scrollBottom(force = false) {
+  if (!force && state.isGenerating && state._followStream === false) return;
+  chatEl.scrollTop = chatEl.scrollHeight;
+}
+chatEl.addEventListener('scroll', () => {
+  if (!state.isGenerating) return;
+  const gap = chatEl.scrollHeight - chatEl.clientHeight - chatEl.scrollTop;
+  state._followStream = gap <= 56;
+}, { passive: true });
+function bindEnterToPrimary(container) {
+  if (!container) return;
+  container.addEventListener('keydown', event => {
+    if (event.key !== 'Enter' || event.shiftKey || event.isComposing || event.target?.tagName !== 'INPUT') return;
+    const input = event.target;
+    if (input.disabled || input.readOnly || ['button', 'submit', 'checkbox', 'radio', 'file'].includes(input.type)) return;
+    const scope = input.closest('.settings-section') || container;
+    const button = scope.querySelector('button.btn-primary:not(:disabled),button.btn-danger:not(:disabled)')
+      || container.querySelector('button.btn-primary:not(:disabled),button.btn-danger:not(:disabled)');
+    if (!button) return;
+    event.preventDefault();
+    button.click();
+  });
+}
+bindEnterToPrimary(authModalBody);
+bindEnterToPrimary(settingsContent);
+renameInput.addEventListener('keydown', event => {
+  if (event.key === 'Enter' && !event.isComposing) { event.preventDefault(); renameSubmit.click(); }
+});
 function authHeaders() {
   const h = { 'X-Client-Id': CLIENT_ID };
   if (state.token) h['Authorization'] = `Bearer ${state.token}`;
@@ -1236,8 +1264,7 @@ function insertDictatedText(text) {
   inputEl.value = existing ? `${existing} ${clean}` : clean;
   autoGrow();
   updateSendButton();
-  if (!PLATFORM.isMobile) inputEl.focus();
-  else { try { inputEl.scrollTop = inputEl.scrollHeight; } catch {} }
+  if (PLATFORM.isMobile) { try { inputEl.scrollTop = inputEl.scrollHeight; } catch {} }
 }
 
 const Dictation = {
@@ -1585,7 +1612,6 @@ async function init() {
   applyUrlVoiceOverride();
   setupInstallUI();
   renderUser(); renderChatList(); renderWelcome(); updateSendButton();
-  inputEl.focus();
   if (state.token) {
     try {
       const res = await fetch('/api/auth/me', { headers: authHeaders() });
@@ -2192,7 +2218,7 @@ function openRenameModal(id) {
   const chat = state.chats.find(c => c.id === id); if (!chat) return;
   renameInput.value = chat.title || '';
   renameModal.classList.remove('hidden'); renameModal.dataset.id = id;
-  renameInput.focus(); renameInput.select();
+  // Leave focus under the visitor's control so opening this modal does not summon a mobile keyboard.
 }
 renameModalClose.addEventListener('click', () => renameModal.classList.add('hidden'));
 renameSubmit.addEventListener('click', async () => {
@@ -2220,7 +2246,7 @@ newChatBtn.addEventListener('click', () => {
   if (state.activeChatId) {
     const chat = state.chats.find(c => c.id === state.activeChatId);
     if (chat && (!chat.messages || !chat.messages.length) && !state.messages.length) {
-      inputEl.focus(); closeSidebar(); return;
+      closeSidebar(); return;
     }
   }
   createNewChat();
@@ -2235,7 +2261,7 @@ function createNewChat() {
   state._chatMultiSelectMode = false;
   state._selectedChats.clear();
   renderFilePreviews(); renderWelcome(); renderChatList(); updateSendButton();
-  inputEl.focus(); closeSidebar();
+  closeSidebar();
 }
 
 // ============ WELCOME ============
@@ -2562,7 +2588,7 @@ chatEl.addEventListener('click', async (e) => {
     if (state.isGenerating) { toast('Please wait for the current response to finish, or stop it first', 'info'); return; }
     const m = state.messages[idx];
     state.editingMessageId = m.id; state.editingValue = m.content; renderMessages();
-    setTimeout(() => { const ta = document.getElementById('editTextarea'); if (ta) { ta.focus(); ta.style.height = ta.scrollHeight + 'px'; } }, 0);
+    setTimeout(() => { const ta = document.getElementById('editTextarea'); if (ta) { ta.style.height = ta.scrollHeight + 'px'; } }, 0);
   } else if (act === 'share') {
     await shareSingleMessage(idx);
   } else if (act === 'speak') {
@@ -2650,6 +2676,8 @@ formEl.addEventListener('submit', async (e) => {
   if (!text && !state.attachments.length) return;
 
   state.isGenerating = true;
+  state._followStream = true;
+  inputEl.blur();
   if (!VoiceSession.active) inputEl.disabled = true;
   updateSendButton();
 
@@ -2797,7 +2825,6 @@ formEl.addEventListener('submit', async (e) => {
     state.abortController = null;
     if (!VoiceSession.active) {
       inputEl.disabled = false;
-      inputEl.focus();
     }
     updateSendButton();
     if (useTTS) {
@@ -2842,7 +2869,7 @@ async function saveEditAndSend(newText) {
   const assistantMsg = { id: 'asst_' + Date.now(), role: 'assistant', content: '', files: [], _createdAt: nowISO() };
   state.messages.push(assistantMsg);
   renderMessages();
-  state.isGenerating = true; inputEl.disabled = true; updateSendButton();
+  state.isGenerating = true; state._followStream = true; inputEl.blur(); inputEl.disabled = true; updateSendButton();
   state.abortController = new AbortController();
   let fullText = '';
   try {
@@ -3058,7 +3085,7 @@ function renderVerifyCodeForm(type) {
     <button class="btn-primary" id="verifySubmit">Verify</button>
     <button class="link-btn" id="resendBtn">Resend code</button>`;
   refreshIcons();
-  const codeInput = $('verifyCode'); codeInput.focus();
+  const codeInput = $('verifyCode');
   const resendBtn = $('resendBtn'); attachCountdown(resendBtn, 60);
   resendBtn.onclick = async () => {
     if (resendBtn.disabled) return;
@@ -3110,7 +3137,7 @@ function render2FALoginForm(twofaToken) {
     <p class="modal-sub">Enter the 6-digit code from your authenticator app.</p>
     <input type="text" id="faCode" placeholder="000000" maxlength="6" class="modal-input code-input" inputmode="numeric" autocomplete="one-time-code" />
     <button class="btn-primary" id="faSubmit">Verify</button>`;
-  refreshIcons(); $('faCode').focus();
+  refreshIcons();
   $('faSubmit').onclick = async () => {
     const code = $('faCode').value.trim();
     const btn = $('faSubmit'); setBtnLoading(btn, 'Verifying…');
@@ -3155,7 +3182,7 @@ function renderForgotStep2() {
     <input type="text" id="fpCode" placeholder="000000" maxlength="6" class="modal-input code-input" inputmode="numeric" autocomplete="one-time-code" />
     <button class="btn-primary" id="fpVerify">Verify code</button>
     <button class="link-btn" id="fpResend">Resend code</button>`;
-  refreshIcons(); $('fpCode').focus();
+  refreshIcons();
   const resendBtn = $('fpResend'); attachCountdown(resendBtn, 60);
   resendBtn.onclick = async () => {
     if (resendBtn.disabled) return;
@@ -3326,7 +3353,7 @@ function renderAccountTab() {
     </div>`;
   refreshIcons(); attachPasswordToggles(settingsContent);
 
-  $('changeEmailBtn').onclick = () => { $('changeEmailArea').classList.toggle('hidden'); if (!$('changeEmailArea').classList.contains('hidden')) $('newEmailInput').focus(); };
+  $('changeEmailBtn').onclick = () => { $('changeEmailArea').classList.toggle('hidden'); };
   $('sendEmailCodeBtn').onclick = async () => {
     const newEmail = $('newEmailInput')?.value.trim();
     const btn = $('sendEmailCodeBtn');
@@ -3340,7 +3367,7 @@ function renderAccountTab() {
     sendActionCode('change-email', { newEmail });
   };
 
-  $('changePwBtn').onclick = () => { $('changePwArea').classList.toggle('hidden'); if (!$('changePwArea').classList.contains('hidden')) $('currentPw').focus(); };
+  $('changePwBtn').onclick = () => { $('changePwArea').classList.toggle('hidden'); };
   $('sendPwCodeBtn').onclick = async () => {
     const current = $('currentPw').value, newPw = $('newPw').value, confirm = $('confirmPw').value;
     const btn = $('sendPwCodeBtn');
@@ -3394,7 +3421,7 @@ function renderActionVerify(action, targetEmail) {
     <button class="btn-primary" id="actVerify">${verifyLabel}</button>
     <button class="link-btn" id="actResend">Resend code</button>
     <button class="link-btn" id="actBack">Back</button>`;
-  refreshIcons(); $('actCode').focus();
+  refreshIcons();
   const resendBtn = $('actResend'); attachCountdown(resendBtn, 60);
   resendBtn.onclick = async () => {
     if (resendBtn.disabled) return;

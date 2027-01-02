@@ -20,14 +20,15 @@
   function errorText(err){return err?.message||'Something went wrong.';}
   async function actionButton(button, busyText, doneText, work){const old=button.textContent;if(button.disabled)return;button.disabled=true;button.textContent=busyText;button.setAttribute('aria-busy','true');try{await work();button.textContent=doneText;}catch(err){button.textContent=old;throw err;}finally{button.removeAttribute('aria-busy');button.disabled=false;setTimeout(()=>{if(button.isConnected&&button.textContent===doneText)button.textContent=old;},1500);}}
   async function boot(){
-    if(!token){$('#gateMessage').textContent='Sign in to DeepRWA first. Then open this address again. Admin access must also be enabled for your account.';return;}
+    const denyAccess = message => { $('#gateMessage').textContent=message;gate.hidden=false;app.hidden=true;document.dispatchEvent(new CustomEvent('deeprwa-admin-denied')); };
+    if(!token){denyAccess('Sign in to DeepRWA first. Then open this address again. Admin access must also be enabled for your account.');return;}
     try{
       const auth=await api('/api/admin/me');
       githubConfigured=!!auth.githubConfigured;window.deeprwaAdminRole=auth.role||'analyst';$('#githubPublish').disabled=!githubConfigured;$('#githubStatus').textContent=githubConfigured?'GitHub release publishing is configured.':'Set GITHUB_TOKEN and GITHUB_REPOSITORY on the server to enable GitHub publishing.';
       $('#identity').textContent=auth.email||'Admin';
-      gate.hidden=true;app.hidden=false;
+      gate.hidden=true;app.hidden=true;
       document.dispatchEvent(new CustomEvent('deeprwa-admin-ready',{detail:{role:auth.role||'analyst'}}));
-    }catch(err){$('#gateMessage').textContent=err.message==='Admin access required'?'You are signed in, but this account has not been added to the admin list yet. Run the one-time admin bootstrap SQL in the setup guide, then check again.':errorText(err);}
+    }catch(err){denyAccess(err.message==='Admin access required'?'You are signed in, but this account has not been added to the admin list yet. Run the one-time admin bootstrap SQL in the setup guide, then check again.':errorText(err));}
   }
   async function loadAreaData(area=activeArea){
     activeArea=area;

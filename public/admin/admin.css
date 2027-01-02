@@ -46,3 +46,19 @@ body[data-admin-area="app"] [data-domain="gift"],body[data-admin-area="gift"] [d
 @media(max-width:680px){.area-chooser-card{border-radius:21px}.area-choice{grid-template-columns:36px minmax(0,1fr) 16px;padding:11px;gap:9px}.area-choice-icon{width:35px;height:35px}}
 @media(prefers-reduced-motion:reduce){.area-chooser-card{animation:none}}
 .brand-mark img{display:block;width:100%;height:100%;object-fit:cover;border-radius:inherit}.brand-mark.large img{border-radius:12px}
+
+/* Final control polish: reliable first paint, clear hover, and responsive form controls. */
+.area-choice:disabled{cursor:wait;opacity:.62;transform:none;filter:none}
+.area-choice:focus-visible,.tab:focus-visible,.quiet:focus-visible,.primary:focus-visible,.secondary:focus-visible,.danger-button:focus-visible{outline:3px solid var(--cyan);outline-offset:3px}
+button:not(:disabled){cursor:pointer}
+select{appearance:none;-webkit-appearance:none;min-height:42px;padding-right:38px!important;background-image:linear-gradient(45deg,transparent 50%,#9ba9c3 50%),linear-gradient(135deg,#9ba9c3 50%,transparent 50%);background-position:calc(100% - 18px) 50%,calc(100% - 13px) 50%;background-size:5px 5px,5px 5px;background-repeat:no-repeat;cursor:pointer;transition:border-color .18s ease,box-shadow .18s ease,background-color .18s ease}
+select:hover{border-color:#7ce8db77;background-color:#101b2e}
+select:focus-visible,input:focus-visible,textarea:focus-visible{border-color:var(--cyan)!important;box-shadow:0 0 0 3px #78e3df24}
+select option{background:#111a2b;color:#f4f6ff}
+input[type="checkbox"],input[type="radio"]{accent-color:#78e3df}
+button[aria-busy="true"]{cursor:progress;filter:saturate(.72)}
+.top-actions .quiet{min-height:40px}
+.area-chooser-card{width:min(100%,460px);padding:clamp(22px,5vw,36px)}
+.area-choice{min-height:70px}
+@media(max-width:680px){.top{position:relative;align-items:flex-start;flex-wrap:wrap}.brand{min-width:0}.top-actions{width:100%;justify-content:flex-end;flex-wrap:wrap}.top-actions .identity{display:block;max-width:min(42vw,210px);margin-right:auto}.top-actions .quiet{flex:0 1 auto;white-space:normal}.wrap{padding-top:18px}.area-chooser-card{max-height:calc(100dvh - 24px);padding:22px 16px}.area-choice{min-height:64px}}
+@media(max-width:375px){.top-actions .identity{font-size:.65rem}.top-actions .quiet{font-size:.67rem;padding:8px 9px}.top-actions .link{display:inline-flex}.area-choice small{font-size:.64rem}}

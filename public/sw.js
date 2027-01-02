@@ -1,10 +1,10 @@
-// DeepRWA Service Worker — rev.4.8.1
+// DeepRWA Service Worker — rev.4.8.2
 // Strategy:
 //   - HTML / CSS / JS: network-only, no cache. Ensures every deploy is picked up.
 //   - Static media: network-first, cached only as an offline fallback.
 //   - This worker version also clears caches left by older deployments.
 
-const CACHE_VERSION = 'deeprwa-v4.8.1';
+const CACHE_VERSION = 'deeprwa-v4.8.2';
 
 // These files are ALWAYS fetched from the network — never cached.
 const NEVER_CACHE = [
